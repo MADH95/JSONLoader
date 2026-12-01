@@ -8,6 +8,7 @@ using JSONLoader3.Peripheral.FILE_Loader;
 using JSONLoader3.Peripheral.Tooltip_Parser;
 using JSONLoader3.Peripheral.XML_Parser;
 using JSONLoader3.Subperipheral.JSONLoaderConfiguration;
+using JSONLoader3.Subperipheral.JSONLoaderTranslatables;
 using Sirenix.Utilities;
 
 namespace JSONLoader3.Peripheral.JSON_SCHEMA;
@@ -206,6 +207,17 @@ public class WriteSchema
     {
         return tooltips.Contains("EXTENDS", StringComparer.Ordinal);
     }
+    
+    /// <summary>
+    /// Determines whether a field translates  the current Schema Field.
+    /// </summary>
+    /// <param name="tooltips">The list of tooltips associated with the field.</param>
+    /// <returns>True if the field contains the TRANSLATABLE tooltip.</returns>
+    /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
+    public static bool IsTranslatable(List<string> tooltips)
+    {
+        return tooltips.Contains("TRANSLATABLE", StringComparer.Ordinal);
+    }
 
     /// <summary>
     /// Handles writing an AllOf segment of the Schema
@@ -380,18 +392,21 @@ public class WriteSchema
     /// <param name="Indentation">The amount of excess indentation needed.</param>
     /// <param name="Class">The class in which this property belongs.</param>
     /// <param name="propertyName">The name of the Property, primarily for fields with Alternative Names.</param>
+    /// <param name="isTranslation">If this is called by translation it will be true, this is used to specify the language code in the returned description, as well as to allow it to be translated.</param>
+    /// <param name="translationCode">The translation's specific code.</param>
+    /// <param name="propertyBeingTranslated">The original pre-translated property definition from <c>writableFields</c>.</param>
     /// <returns>A Multi-Line String representing the Handled String Property.</returns>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    public static string HandleString(List<(FieldInfo field, List<string> tooltips, string propertyName)> writableFields, FieldInfo field, List<string> tooltips, int Indentation, Type Class, string propertyName = null)
+    public static string HandleString(List<(FieldInfo field, List<string> tooltips, string propertyName)> writableFields, FieldInfo field, List<string> tooltips, int Indentation, Type Class, string propertyName = null, bool isTranslation = false, string translationCode = "", (FieldInfo fieldT, List<string> tooltipsT, string propertyNameT) propertyBeingTranslated = new())
     {
         string toWrite = "";
         string Name = propertyName ?? field.Name;
         toWrite += $$"""
 
-                             {{new string(' ', Indentation*4)}}"{{Name}}": {
-                                 {{new string(' ', Indentation*4)}}"type": "string",
-                                 {{new string(' ', Indentation*4)}}"description": "{{ReadDocumentationFile.EscapeJSON(ReadDocumentationFile.GetJSONSummary(ReadDocumentationFile.GetInfo(field.Name, Class)))}}",
-                     """;
+                              {{new string(' ', Indentation*4)}}"{{Name}}": {
+                                  {{new string(' ', Indentation*4)}}"type": "string",
+                                  {{new string(' ', Indentation*4)}}"description": "{{(isTranslation ? $"[{translationCode}]: " + ReadDocumentationFile.EscapeJSON(ReadDocumentationFile.GetJSONSummary(ReadDocumentationFile.GetInfo(field.Name, Class))) : ReadDocumentationFile.EscapeJSON(ReadDocumentationFile.GetJSONSummary(ReadDocumentationFile.GetInfo(field.Name, Class))))}}",
+                      """;
 
         // Optional Minimum Length
         string minLength = tooltips.FirstOrDefault(x => x.StartsWith("MinimumLength(", StringComparison.Ordinal));
@@ -453,9 +468,29 @@ public class WriteSchema
                              {{new string(' ', Indentation * 4)}}}
                      """;
 
-        if (writableFields.IndexOf((field, tooltips, propertyName)) != writableFields.Count - 1)
+        if (!isTranslation)
         {
-            toWrite += ",";
+            if (writableFields.IndexOf((field, tooltips, propertyName)) != writableFields.Count - 1)
+            {
+                toWrite += ",";
+            }
+        }
+
+        if (isTranslation)
+        {
+            if (writableFields.IndexOf(propertyBeingTranslated) != writableFields.Count - 1)
+            {
+                toWrite += ",";
+            }
+        }
+
+        if (IsTranslatable(tooltips))
+        {
+            List<string> newTooltips = tooltips.Where(x => x != "TRANSLATABLE").ToList();
+            foreach (string lang in GetAllLanguageCodesUtil.TranslationCodes)
+            {
+                toWrite += HandleString(writableFields, field, newTooltips, Indentation, Class, Name + $"_{lang}", true, lang, (field, tooltips, propertyName));
+            }
         }
 
         return toWrite;

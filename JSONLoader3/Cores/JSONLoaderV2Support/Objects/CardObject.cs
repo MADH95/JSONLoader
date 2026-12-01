@@ -4,7 +4,9 @@ using System.Linq;
 using DiskCardGame;
 using InscryptionAPI.Card;
 using InscryptionAPI.Guid;
+using InscryptionAPI.Localizing;
 using JSONLoader3.Peripheral.ImageHandling;
+using JSONLoader3.Subperipheral.JSONLoaderTranslatables;
 using Sirenix.Utilities;
 using UnityEngine;
 
@@ -165,6 +167,10 @@ public class CardObject
     /// </summary>
     public Dictionary<string, string> extensionProperties { get; set; }
     /// <summary>
+    /// A list of all TranslatableStrings.
+    /// </summary>
+    public List<TranslatableString> translatables { get; set; }
+    /// <summary>
     /// The Internal full path to the File the card came from.
     /// </summary>
     internal string file { get; set; }
@@ -211,6 +217,7 @@ public class CardObject
     /// <param name="titleGraphic"><see cref="titleGraphic"/></param>
     /// <param name="decals"><see cref="decals"/></param>
     /// <param name="extensionProperties"><see cref="extensionProperties"/></param>
+    /// <param name="translatables"><see cref="translatables"/></param>
     /// <param name="file"><see cref="file"/></param>
     /// <param name="pluginName"><see cref="pluginName"/></param>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
@@ -224,7 +231,7 @@ public class CardObject
         string iceCubeName = "", bool flipPortraitForStrafe = false, bool onePerDeck = false,
         List<string> appearanceBehaviour = null, string texture = "", string emissionTexture = "",
         string altTexture = "", string altEmissionTexture = "", string pixelTexture = "", string titleGraphic = "",
-        List<string> decals = null, Dictionary<string, string> extensionProperties = null, string file = "", string pluginName = "")
+        List<string> decals = null, Dictionary<string, string> extensionProperties = null, List<TranslatableString> translatables = null, string file = "", string pluginName = "")
     {
         this.fieldsToEdit = fieldsToEdit;
         this.name = modPrefix + "_" + name;
@@ -261,6 +268,7 @@ public class CardObject
         this.titleGraphic = titleGraphic;
         this.decals = decals;
         this.extensionProperties = extensionProperties;
+        this.translatables = translatables;
         this.file = file;
         this.pluginName = pluginName;
     }
@@ -287,11 +295,29 @@ public class CardObject
                 if (fieldsToEdit.Contains("displayedName"))
                 {
                     info.displayedName = displayedName;
+                    foreach (string lang in GetAllLanguageCodesUtil.TranslationCodes)
+                    {
+                        TranslatableString translatable = translatables.Where(x => x.TiedTo == "displayedName").First();
+                        string translation = translatable.GetTranslation(lang);
+                        Language language = translatable.GetLanguage(lang);
+                        if (string.IsNullOrEmpty(translation) || language == Language.NUM_LANGUAGES)
+                            continue;
+                        LocalizationManager.Translate(JSONLoader3.PluginGuid, name + "_displayedName", displayedName, translation, language);
+                    }
                 }
         
                 if (fieldsToEdit.Contains("description"))
                 {
                     info.description = description;
+                    foreach (string lang in GetAllLanguageCodesUtil.TranslationCodes)
+                    {
+                        TranslatableString translatable = translatables.Where(x => x.TiedTo == "description").First();
+                        string translation = translatable.GetTranslation(lang);
+                        Language language = translatable.GetLanguage(lang);
+                        if (string.IsNullOrEmpty(translation) || language == Language.NUM_LANGUAGES)
+                            continue;
+                        LocalizationManager.Translate(JSONLoader3.PluginGuid, name + "_description", description, translation, language);
+                    }
                 }
 
                 if (fieldsToEdit.Contains("metaCategories"))
@@ -434,7 +460,19 @@ public class CardObject
                 if (fieldsToEdit.Contains("defaultEvolutionName"))
                 {
                     if (!string.IsNullOrEmpty(defaultEvolutionName))
+                    {
                         info.defaultEvolutionName = defaultEvolutionName;
+
+                        foreach (string lang in GetAllLanguageCodesUtil.TranslationCodes)
+                        {
+                            TranslatableString translatable = translatables.Where(x => x.TiedTo == "defaultEvolutionName").First();
+                            string translation = translatable.GetTranslation(lang);
+                            Language language = translatable.GetLanguage(lang);
+                            if (string.IsNullOrEmpty(translation) || language == Language.NUM_LANGUAGES)
+                                continue;
+                            LocalizationManager.Translate(JSONLoader3.PluginGuid, name + "_defaultEvolutionName", defaultEvolutionName, translation, language);
+                        }
+                    }
                 }
 
                 if (fieldsToEdit.Contains("tailName"))
@@ -590,7 +628,26 @@ public class CardObject
             
             info.name = name;
             info.displayedName = displayedName;
+            foreach (string lang in GetAllLanguageCodesUtil.TranslationCodes)
+            {
+                TranslatableString translatable = translatables.Where(x => x.TiedTo == "displayedName").First();
+                string translation = translatable.GetTranslation(lang);
+                Language language = translatable.GetLanguage(lang);
+                if (string.IsNullOrEmpty(translation) || language == Language.NUM_LANGUAGES)
+                    continue;
+                LocalizationManager.Translate(JSONLoader3.PluginGuid, name  + "_displayedName", displayedName, translation, language);
+            }
+            
             info.description = description;
+            foreach (string lang in GetAllLanguageCodesUtil.TranslationCodes)
+            {
+                TranslatableString translatable = translatables.Where(x => x.TiedTo == "description").First();
+                string translation = translatable.GetTranslation(lang);
+                Language language = translatable.GetLanguage(lang);
+                if (string.IsNullOrEmpty(translation) || language == Language.NUM_LANGUAGES)
+                    continue;
+                LocalizationManager.Translate(JSONLoader3.PluginGuid, name + "_description", description, translation, language);
+            }
     
             if (metaCategories != null)
                 foreach (string meta in metaCategories)
@@ -655,7 +712,19 @@ public class CardObject
             }
     
             if (!string.IsNullOrEmpty(defaultEvolutionName))
+            {
                 info.defaultEvolutionName = defaultEvolutionName;
+
+                foreach (string lang in GetAllLanguageCodesUtil.TranslationCodes)
+                {
+                    TranslatableString translatable = translatables.Where(x => x.TiedTo == "defaultEvolutionName").First();
+                    string translation = translatable.GetTranslation(lang);
+                    Language language = translatable.GetLanguage(lang);
+                    if (string.IsNullOrEmpty(translation) || language == Language.NUM_LANGUAGES)
+                        continue;
+                    LocalizationManager.Translate(JSONLoader3.PluginGuid, name + "_defaultEvolutionName", defaultEvolutionName, translation, language);
+                }
+            }
             
             if (!string.IsNullOrEmpty(tailName))
             {

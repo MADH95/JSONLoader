@@ -6,6 +6,7 @@ using DiskCardGame;
 using JSONLoader3.Cores.JSONLoaderV2Support.Objects;
 using JSONLoader3.Peripheral.JSON_LINT;
 using JSONLoader3.Peripheral.JSON_SCHEMA;
+using JSONLoader3.Subperipheral.JSONLoaderTranslatables;
 using Sirenix.Utilities;
 using Card = JSONLoader3.Cores.JSONLoaderV2Support.Schemas.Card;
 
@@ -111,6 +112,10 @@ public class CardUtils
         string titleGraphic = "";
         List<string> decals = new List<string>();
         Dictionary<string, string> extensionProperties = new Dictionary<string, string>();
+        List<TranslatableString> translatables = new List<TranslatableString>();
+        TranslatableString translatableDisplayedName = new TranslatableString("displayedName");
+        TranslatableString translatableDescription = new TranslatableString("description");
+        TranslatableString translatableDefaultEvolutionName = new TranslatableString("defaultEvolutionName");
 
         foreach ((int depth, string propertyName, string propertyValue) in JSONCard)
         {
@@ -335,19 +340,42 @@ public class CardUtils
                 extensionProperties = LintingTools.GetObjectProperties(propertyValue, propertyName, file).ToDictionary(x => x.propertyName, x => x.propertyValue.Trim().Trim('"'));
                 JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({string.Join(", ", extensionProperties.Select(x => $"{x.Key}: {x.Value}"))}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
             }
+            
+            foreach (string lang in GetAllLanguageCodesUtil.TranslationCodes)
+            {
+                if (propertyName == $"displayedName_{lang}" && depth == 1)
+                {
+                    translatableDisplayedName.ReplaceTranslation(lang, propertyValue.Trim('\"'));
+                    JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({translatableDisplayedName.GetTranslation(lang)}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
+                }
+                if (propertyName == $"description_{lang}" && depth == 1)
+                {
+                    translatableDescription.ReplaceTranslation(lang, propertyValue.Trim('\"'));
+                    JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({translatableDescription.GetTranslation(lang)}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
+                }
+                if (propertyName == $"defaultEvolutionName_{lang}" && depth == 1)
+                {
+                    translatableDefaultEvolutionName.ReplaceTranslation(lang, propertyValue.Trim('\"'));
+                    JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({translatableDefaultEvolutionName.GetTranslation(lang)}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
+                }
+            }
         }
 
         if (modPrefix.IsNullOrWhitespace())
         {
             modPrefix = JSONLoader3.PluginGuid;
         }
+        
+        translatables.Add(translatableDisplayedName);
+        translatables.Add(translatableDescription);
+        translatables.Add(translatableDefaultEvolutionName);
 
         CardObject objectCard = new CardObject(fieldsToEdit, name, modPrefix, displayedName, description,
             metaCategories, baseAttack, baseHealth, hideAttackAndHealth, bloodCost, bonesCost, energyCost, gemsCost,
             specialStatIcon, tribes, traits, abilities, specialAbilities, evolveIntoName, evolveTurns,
             defaultEvolutionName, tailName, tailLostPortrait, iceCubeName, flipPortraitForStrafe, onePerDeck,
             appearanceBehaviour, texture, emissionTexture, altTexture, altEmissionTexture, pixelTexture, titleGraphic,
-            decals, extensionProperties, file, pluginName);
+            decals, extensionProperties, translatables, file, pluginName);
         CardInfo info = objectCard.ConvertCardObjectToCardInfo();
         allJLDR2Cards.Add(info);
     }

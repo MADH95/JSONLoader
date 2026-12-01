@@ -3,6 +3,16 @@
 <details open>
 <summary>JSONLoader 3.0.0 Changelog</summary>
 
+## 3.0.0-Nightly-0.1.6
+* Added Translation support to Display Fields.
+* Added Schema Generation support for Translation Fields
+* Added `TRANSLATABLE` to the tooltip disector.
+* Added Structuring related to wiring in the ability for JSONLoader to be translated, the full breadth of this is not available yet.
+* DeckUtils actually logs the correct class when loading decks.
+* For Cards the Translatables are: `displayedName`, `description`, `defaultEvolutionName`.
+* For Decks the Translatables are `title`.
+* Early work on `ConfigilsV1Support` Implementation, note it will not run anything related to that early work, it is just there.
+
 ## 3.0.0-Nightly-0.1.5
 * FIXED `appearenceBehavior` to `appearanceBehaviour` as it was intended for JSONLoader1's documentation.
 * We now log when there are files found for CSV and JLDR3 loading that we are not loading them farther because we don't have built-in support for the future data formats yet.

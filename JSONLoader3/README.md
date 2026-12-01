@@ -5,7 +5,7 @@ This package is now maintained by Chaosyr as of V2.7.0.
 
 If you wish to contribute to the project the GitHub is [MADH95/JSONLoader](https://github.com/MADH95/JSONCardLoaderPlugin). The Development Branch is: [MADH95/JSONLoader/Refactor-JSONLoader-3](https://github.com/MADH95/JSONLoader/tree/Refactor-JSONLoader-3).
 
-Thank you to the following folks for their amazing Contributations to this Project:
+Thank you to the following folks for their amazing Contributors to this Project:
 
 * [MADH95](https://github.com/MADH95)
 * [JamesVeug](https://github.com/JamesVeug)
@@ -25,133 +25,8 @@ ___
 ## JSON and CSV Loader API Documentation
 The below sections serve to document the support of each Version of JSONLoader, for more detail or to expand the detail between Updates refer to the [JSONLoader Wiki](https://thunderstore.io/c/inscryption/p/MADH95Mods/JSON_and_CSV_Loader_Nightly/wiki/5766-home) or [JSONLoader GitHub Wiki](https://github.com/Chaosyr/JSONCardLoaderWiki/wiki). ***Notes for Contributing to the Wiki are Outlined on their respective Home Pages***.
 
-### JSON Inscrybing
-All JSONLoader versions require the same things so, heres a unified basics for making things with JSONLoader. First off make sure you have a Keyboard, Mouse, Monitor, File Explorer, and a Text Editor. These are more or less all you need to make JSON's for this mod. However there are some mandatory steps to get your environments prepared.
+This section of the document can now be found here: [Getting Started (JSONLoader)](https://chaosyr.github.io/InscryptionAPI-Dev/wiki/getting_started/modders/jsonloader_projects/index.html). This set of guides is provided by the Inscryption Modding Community, and may fall out of line with Nightly, but will be updated regularly to be aligned to the latest Stable release. Note the wiki linked here is the Nightly Version of the Inscryption Modding Wiki, which is updated to match the progress on the latest API Update, e.g. the one that is work and progress and can only be downloaded from the relevant PR.
 
-#### File Explorer (Windows)
-In order for you to make the actual JLDR extension for your cards you'll need to follow the below steps in your File Explorer.
-1. Open File Explorer
-2. Find the `…` (or 3 dots in a row) button, and press it.
-3. Press `[Insert a Wrench Here] Options`.
-4. In the menu that just popped up you'll see 3 Tabs at the top, press the one labeled `View`.
-5. Under `Advanced Settings:` toggle off `Hide extensions for known file types`, another useful one to toggle would be `Show hidden files, folders, and drives`.
-6. After you've toggled these press `Apply to Folders`.
-7. Next, press `OK`.
-
-Now you should see File Extensions alongside all of your files. As stated before this will allow you to change the File Extension for the mod.
-
-#### Getting the Path's
-Next up you'll likely want to grab a path, namely the one to your Plugins folder. This folder will lie wherever your BepInEx folder is.
-
-If you use a Mod Manager, go to one of the following places:
-* R2ModMan: `Settings` -> `Directories` -> `Profile Folder` -> `Browse` -> Navigate via File Explorer to `BepInEx` -> Navigate via File Explorer to `plugins` -> Go to the File Explorer Address Bar -> Click It -> Hit `CTRL+C` or the OS Equivalent.
-* GaleModManager: Click `File` in the Top Bar -> `Browse Profile Folder` -> Navigate via File Explorer to `BepInEx` -> Navigate via File Explorer to `plugins` -> Go to the File Explorer Address Bar -> Click It -> Hit `CTRL+C` or the OS Equivalent.
-* ThunderstoreModManager: `Settings` -> `Directories` -> `Profile Folder` -> `Browse` -> Navigate via File Explorer to `BepInEx` -> Navigate via File Explorer to `plugins` -> Go to the File Explorer Address Bar -> Click It -> Hit `CTRL+C` or the OS Equivalent.
-
-If your manual it should be something like:
-1. Navigate to the Games Local Install Folder
-* XboxGames: `C:\XboxGames\Inscryption\Content`
-* Steam: `\steamapps\common\Inscryption` after you get to the Steam Install Folder.
-2. Next navigate to `BepInEx/plugins`
-3. Go to the File Explorer Address Bar -> Click It -> Hit `CTRL+C` or the OS Equivalent.
-
-Now store that path somewhere you'll remember it, you'll be coming back here a lot over the course of your mod.
-
-#### Text Editor
-The recommended File Editor for JSONLoader is [VisualStudioCode](https://code.visualstudio.com/) as it has built in handlers for both JSON Syntax and CSV Syntax, if your working with JSONLoader at any point this should be your go-to editor, but if you have a preficed editor nothings stopping you from using it. If you don't want to download anything there is a Website called [JSONEditorOnline](https://jsoneditoronline.org/) which does similar.
-
-#### Adding the File Extensions to the Context Menu (Windows 11)
-I'm going to include this for those on Windows 11 for other OS's the next section should work fine.
-
-1. In A Text Editor Create a new File.
-2. Enter the following into the file:
-   ```ini
-   Windows Registry Editor Version 5.00
-
-   [HKEY_CLASSES_ROOT\.md]
-   @="markdownfile"
-   
-   [HKEY_CLASSES_ROOT\.md\ShellNew]
-   "NullFile"=""
-   
-   [HKEY_CLASSES_ROOT\markdownfile]
-   @="Markdown Document"
-   
-   [HKEY_CLASSES_ROOT\markdownfile\DefaultIcon]
-   @="\"C:\\Users\\Chaos\\AppData\\Local\\Programs\\Microsoft VS Code\\a44adf7f53\\resources\\app\\resources\\win32\\markdown.ico\""
-   
-   [HKEY_CLASSES_ROOT\.json]
-   @="jsonfile"
-   
-   [HKEY_CLASSES_ROOT\.json\ShellNew]
-   "NullFile"=""
-   
-   [HKEY_CLASSES_ROOT\jsonfile]
-   @="JSON File"
-   
-   [HKEY_CLASSES_ROOT\jsonfile\DefaultIcon]
-   @="\"C:\\Users\\Chaos\\AppData\\Local\\Programs\\Microsoft VS Code\\a44adf7f53\\resources\\app\\resources\\win32\\json.ico\""
-   
-   [HKEY_CLASSES_ROOT\.jldr]
-   @="jldrfile"
-   
-   [HKEY_CLASSES_ROOT\.jldr\ShellNew]
-   "NullFile"=""
-   
-   [HKEY_CLASSES_ROOT\jldrfile]
-   @="JSONLoader File"
-   
-   [HKEY_CLASSES_ROOT\jldrfile\DefaultIcon]
-   @="\"C:\\Users\\Chaos\\AppData\\Local\\Programs\\Microsoft VS Code\\a44adf7f53\\resources\\app\\resources\\win32\\json.ico\""
-   
-   [HKEY_CLASSES_ROOT\.jldr2]
-   @="jldr2file"
-   
-   [HKEY_CLASSES_ROOT\.jldr2\ShellNew]
-   "NullFile"=""
-   
-   [HKEY_CLASSES_ROOT\jldr2file]
-   @="JSONLoader2 File"
-   
-   [HKEY_CLASSES_ROOT\jldr2file\DefaultIcon]
-   @="\"C:\\Users\\Chaos\\AppData\\Local\\Programs\\Microsoft VS Code\\a44adf7f53\\resources\\app\\resources\\win32\\json.ico\""
-   
-   [HKEY_CLASSES_ROOT\.jldr3]
-   @="jldr3file"
-   
-   [HKEY_CLASSES_ROOT\.jldr3\ShellNew]
-   "NullFile"=""
-   
-   [HKEY_CLASSES_ROOT\jldr3file]
-   @="JSONLoader3 File"
-   
-   [HKEY_CLASSES_ROOT\jldr3file\DefaultIcon]
-   @="\"C:\\Users\\Chaos\\AppData\\Local\\Programs\\Microsoft VS Code\\a44adf7f53\\resources\\app\\resources\\win32\\json.ico\""
-   
-   [HKEY_CLASSES_ROOT\.csv]
-   @="csvfile"
-   
-   [HKEY_CLASSES_ROOT\.csv\ShellNew]
-   "NullFile"=""
-   
-   [HKEY_CLASSES_ROOT\csvfile]
-   @="CSV File"
-   
-   [HKEY_CLASSES_ROOT\csvfile\DefaultIcon]
-   @="\"C:\\Users\\Chaos\\AppData\\Local\\Programs\\Microsoft VS Code\\a44adf7f53\\resources\\app\\resources\\win32\\html.ico\""
-   ```
-3. Save the file as a `[SomeName].reg`, then run it.
-4. Next Restart your File Explorer via Task Manager
-
-What this did was add the following file types to your Right Click Context Menu: `.md`, `.json`, `.jldr`, `.jldr2`, `.jldr3`, and `.csv`. So that now when you want to make a new JSONLoader file you can press `New` -> `JSONLoader(X) File` in the Context Menu. Note for the Icons this is set to utilize those of [Visual Studio Code](https://code.visualstudio.com/)
-
-#### Creating the JSON File
-
-Now you'll need to make the actual file for your Item added by JSONLoader. Go to the Plugins folder, then you'll make a new directory or folder under it, this will be your Mod's folder. Make another directory under it called simply `plugins` this will make your life a little easier when uploading your mods, as the folders will be sticky. Now make a folder called `Scripts`, this will be where your JSON's are expected to live unless you explicitly define it in a file included in your mod, that's not relevant now though.
-
-Once that's done, Right-Click the window explorer pane in the folder, Select New `Text Document` or New `JSONLoader(X) File`, ensure the extension of the file matches the Item your trying to create. Now Open the file in a Text Editor, and insert `{}` into the file, this is so you have a valid JSON base. Each Support area of the Documentation will cover what to put into this file.
-
-Oh, before I leave you, give this a watch: [Web Dev Simplified: Learn JSON in 10 Minutes](https://www.youtube.com/watch?v=iiADhChRriM), this will give you a overview of what JSON is and how to work with it, and it will teach you the terminology.
 ___
 ### Artwork Form Support:
 We support 3 ways in which you can load images for your Plugin. Below outline each form.
@@ -213,6 +88,9 @@ This is a system primarily on cards, it enables modded libraries to allow you to
   * `fieldName: fieldValue`
 
 Then that's it, as long as the `fieldName` and `fieldValue` line up correctly it will just work.
+___
+### The Translatables System
+This is a system that allows for fields that are displayed within the game to be translated. To use it you simply need to take the display field such as `displayedName` and add a language code to it. For example `_es` for Spanish. You can find a full table of all language codes [here](https://chaosyr.github.io/InscryptionAPI-Dev/wiki/localisation.html#default-languages).
 ___
 ### JSONLoaderV1 Support:
 This version of JSONLoader supports Cards Exclusively and limited support for Modded Libraries. This is a Maintenance Version, outside of Bug Fixes it will NOT be updated.
@@ -419,94 +297,7 @@ Compatibility mode that makes the File Finder recursively scan from the Plugin L
 ___
 ## Installation
 
-<u>**FOR LINUX AND STEAMDECK:** Ensure that the game is set to run using `Proton` in he game settings on steam. Should be a setting like this: `Change launch behaviour` -> `Proton`.</u>
-
-### Installing with a Mod Manager
-1. Download and install [Thunderstore Mod Manager](https://www.overwolf.com/app/Thunderstore-Thunderstore_Mod_Manager), [Gale](https://thunderstore.io/c/inscryption/p/Kesomannen/GaleModManager/) or [r2modman](https://thunderstore.io/c/inscryption/p/ebkr/r2modman/).
-2. Click the **Install with Mod Manager** button on the top of [BepInEx's](https://thunderstore.io/c/inscryption/p/BepInEx/BepInExPack_Inscryption/) page.
-3. Run the game via the mod manager.
-
-If you have issues with Mod Managers head to one of these discords;
-
-* **Thunderstore Support Discord:** [Here](https://discord.gg/Fbz54kQAxg)
-* **R2ModMan Support Discord:** [Here](https://discord.gg/R85wjqa4WN)
-* **Gale Mod Manager Support Discord:** [Here](https://discord.gg/sfuWXRfeTt)
-
-### Installing Manually
-1. Install [BepInEx](https://thunderstore.io/package/download/BepInEx/BepInExPack_Inscryption/5.4.2305/) by pressing `Manual Download` and extract the contents into a folder. **Do not extract into the game folder!**
-2. Move the contents of the `BepInExPack_Inscryption` folder into the game folder (where the game executable is; usually found here: `C:\Program Files (x86)\Steam\steamapps\common\Inscryption`).
-3. Run the game. If everything was done correctly, you will see the BepInEx console appear on your desktop. Close the game after it finishes loading.
-4. Install [MonoModLoader](https://inscryption.thunderstore.io/package/BepInEx/MonoMod_Loader_Inscryption/) and extract the contents into a folder.
-5. Move the contents of the `patchers` folder into `BepInEx/patchers` (If any of the mentioned BepInEx folders don't exist, just create them).
-6. Install [Inscryption API](https://inscryption.thunderstore.io/package/API_dev/API/) and extract the contents into a folder.
-7. Move the contents of the `plugins` folder into `BepInEx/plugins` and the contents of the `monomod` folder into the `BepInEx/monomod` folder.
-8. Run the game again. If everything runs correctly, a message will appear in the console telling you that the API was loaded.
-9. For any additional mods create a new subfolder, it can be called anything and extract the zips archive into it and if there is a `BepInEx` folder within the zip instead drop the contents of that folder into the `BepInEx` root for the modding instance. EX;
-    ```
-    BepInEx // These go within the BepInEx root folder
-    |-- config
-    |-- patchers
-    |-- plugins
-    |-- monomod
-    |-- core
-    plugins // Files within go into the created plugin subfolder that was created for the mod
-    |-- Art
-    |-- Scripts
-    |-- MyMod.dll
-    manifest.json // Ignorable, but if kept, goes in plugin subfolder
-    README.md // Ignorable, but if kept, goes in plugin subfolder
-    CHANGELOG.md // Ignorable, but if kept, goes in plugin subfolder
-    icon.png // Ignorable, but if kept, goes in plugin subfolder
-    ```
-10. Run the game once more and everything should be correct and working.
-
-### Installing Manually (XBOX Game-Pass)
-1. Install [BepInEx](https://thunderstore.io/package/download/BepInEx/BepInExPack_Inscryption/5.4.2305/) by pressing `Manual Download` and extract the contents into a folder. **Do not extract into the game folder!**
-2. Move the contents of the `BepInExPack_Inscryption` folder into the game folder (where the game executable is; usually found here: `C:\XboxGames\Inscryption\Content`).
-3. Install the following package: [XboxSilencio](https://thunderstore.io/c/inscryption/p/CORE_API_TEAM/GamepassSilencio/), this is a package which aims to solve frictions with XBOX Gamepass specific installations, such as HueyFS related errors.
-4. Run the game. If everything was done correctly, you will see the BepInEx console appear on your desktop. Close the game after it finishes loading.
-5. Install [MonoModLoader](https://inscryption.thunderstore.io/package/BepInEx/MonoMod_Loader_Inscryption/) and extract the contents into a folder.
-6. Move the contents of the `patchers` folder into `BepInEx/patchers` (If any of the mentioned BepInEx folders don't exist, just create them).
-7. Install [Inscryption API](https://inscryption.thunderstore.io/package/API_dev/API/) and extract the contents into a folder.
-8. Move the contents of the `plugins` folder into `BepInEx/plugins` and the contents of the `monomod` folder into the `BepInEx/monomod` folder.
-9. Run the game again. If everything runs correctly, a message will appear in the console telling you that the API was loaded.
-10. For any additional mods create a new subfolder, it can be called anything and extract the zips archive into it and if there is a `BepInEx` folder within the zip instead drop the contents of that folder into the `BepInEx` root for the modding instance. EX;
-    ```
-    BepInEx // These go within the BepInEx root folder
-    |-- config
-    |-- patchers
-    |-- plugins
-    |-- monomod
-    |-- core
-    plugins // Files within go into the created plugin subfolder that was created for the mod
-    |-- Art
-    |-- Scripts
-    |-- MyMod.dll
-    manifest.json // Ignorable, but if kept, goes in plugin subfolder
-    README.md // Ignorable, but if kept, goes in plugin subfolder
-    CHANGELOG.md // Ignorable, but if kept, goes in plugin subfolder
-    icon.png // Ignorable, but if kept, goes in plugin subfolder
-    ```
-11. Run the game once more and everything should be correct and working.
-
-### Installing on the Steam Deck
-1. Download [r2modman](https://thunderstore.io/c/inscryption/p/ebkr/r2modman/) on the Steam Deck's Desktop Mode and open it from its download using its `AppImage` file.
-2. Download the mods you plan on using and their dependencies.
-3. Go to the setting of the profile you are using for the mods and click `Browse Profile Folder`.
-4. Copy the BepInEx folder, then go to Steam and open Inscryption's Properties menu
-5. Go to `Installed Files` click `Browse` to open the folder containing Inscryption's local files; paste the BepInEx folder there.
-6. Enter Gaming Mode and check 'Force the use of a specific Steam Play compatibility tool' in the Properties menu under `Compatibility`.
-7. Go to the launch parameters and enter `WINEDLLOVERRIDES="winhttp.dll=n,b" %command%`.
-8. Open Inscryption. If everything was done correctly, you should see a console appear on your screen.
-
-### Mac & Linux
-1. Follow the steps here first: <https://docs.bepinex.dev/articles/user_guide/installation/index.html>
-2. Next do steps 4-10 of the Manual Installation
-3. Your game should be setup for inscryption modding now
-
-If you have any issues with Mac/Linux, Steam Deck, or Manual head over to the discord for this game:
-
-* **Inscryption Modding Discord:** [Here](https://discord.gg/ZQPvfKEpwM)
+You can find the full set of Thunderstore Based Installation Guides here: [Getting Started (Users)](https://chaosyr.github.io/InscryptionAPI-Dev/wiki/getting_started/users/index.html). You also must follow this before using the GitHub based Installation Guides for the dependency packages such as `BepInEx`, `Cecil-Libraries`, and `API`.
 ___
 ## Installing from the GitHub Package:
 
@@ -537,7 +328,7 @@ ___
 
       <img width="649" height="599" alt="image" src="https://github.com/user-attachments/assets/ecafca6f-999c-4991-a9a7-8232db56b65b" />
 
-     <u>*For this version it should so `0.1.5` when importing.*</u>
+     <u>*For this version it should so `0.1.6` when importing.*</u>
   7. Where it says `Author`: `Unknown` replace the `Unknown` with `MADH95`.
   8. Press `Import Local Mod`.
   9. Wait for Dependencies to Resolve and your set. (Note for any mods on Thunderstore needing an older version of JSONLoader you may want to also install them directly from the website, or do these steps after you finished installing those mods, you must remove ONLY the old version of the mod.)

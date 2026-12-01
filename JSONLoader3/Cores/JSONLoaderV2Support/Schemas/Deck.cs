@@ -38,7 +38,7 @@ public class DeckData
     /// <summary>
     /// The Display Title for the Starter Deck, this is the name that will appear in game.
     /// </summary>
-    [Tooltip("Default( )")]
+    [Tooltip("Default( ) | TRANSLATABLE")]
     public string title;
     /// <summary>
     /// The Full List of Cards within the Starter Deck.
