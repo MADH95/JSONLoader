@@ -155,8 +155,7 @@ public class DeckUtils
                     
                     translatables.Add(translatableTitle);
 
-                    DeckDataObject deckDataObject = new DeckDataObject(fieldsToEdit, name, modPrefix, title, cards,
-                        iconTexture, unlockLevel, translatables, file, pluginName);
+                    DeckDataObject deckDataObject = new DeckDataObject(fieldsToEdit, name, modPrefix, title, cards, iconTexture, unlockLevel, translatables, file, pluginName);
                     decksToPass.Add(deckDataObject);
                 }
             }

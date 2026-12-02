@@ -887,17 +887,14 @@ public class WriteSchema
                 continue;
             }
 
-            string alternativeNames = tooltips.FirstOrDefault(x =>
-                x.StartsWith("AlternativeNames(", StringComparison.Ordinal));
+            string alternativeNames = tooltips.FirstOrDefault(x => x.StartsWith("AlternativeNames(", StringComparison.Ordinal));
 
             if (alternativeNames.IsNullOrWhitespace())
             {
                 continue;
             }
 
-            alternativeNames = alternativeNames.Substring(
-                alternativeNames.IndexOf('(') + 1,
-                alternativeNames.LastIndexOf(')') - alternativeNames.IndexOf('(') - 1);
+            alternativeNames = alternativeNames.Substring(alternativeNames.IndexOf('(') + 1, alternativeNames.LastIndexOf(')') - alternativeNames.IndexOf('(') - 1);
 
             foreach (string alternativeName in alternativeNames.Split(',').Select(x => x.Trim()))
             {

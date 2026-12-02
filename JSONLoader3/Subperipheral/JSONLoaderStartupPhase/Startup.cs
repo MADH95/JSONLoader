@@ -27,39 +27,21 @@ public static class AddJSONLoaderStartupPhase
         try
         {
             PlayerLoopSystem playerLoop = PlayerLoop.GetCurrentPlayerLoop();
+            PlayerLoopSystem startupPhase = new PlayerLoopSystem { type = typeof(AddJSONLoaderStartupPhase), updateDelegate = ExecuteStartupPhase };
 
-            PlayerLoopSystem startupPhase = new PlayerLoopSystem
+            if (!InsertAfter(ref playerLoop, typeof(Initialization), startupPhase))
             {
-                type = typeof(AddJSONLoaderStartupPhase),
-                updateDelegate = ExecuteStartupPhase
-            };
-
-            if (!InsertAfter(
-                    ref playerLoop,
-                    typeof(Initialization),
-                    startupPhase))
-            {
-                JSONLoader3.FormatLogger(
-                    "error",
-                    "Startup Phase for JSONLoader3 and CSVLoader",
-                    "Failed to install the startup phase into the Unity PlayerLoop.");
-
+                JSONLoader3.FormatLogger("error", "Startup Phase for JSONLoader3 and CSVLoader", "Failed to install the startup phase into the Unity PlayerLoop.");
                 return;
             }
 
             PlayerLoop.SetPlayerLoop(playerLoop);
 
-            JSONLoader3.FormatLogger(
-                "info",
-                "Startup Phase for JSONLoader3 and CSVLoader",
-                "Successfully installed startup phase into the Unity PlayerLoop.");
+            JSONLoader3.FormatLogger( "info", "Startup Phase for JSONLoader3 and CSVLoader", "Successfully installed startup phase into the Unity PlayerLoop.");
         }
         catch (Exception ex)
         {
-            JSONLoader3.FormatLogger(
-                "error",
-                "Startup Phase for JSONLoader3 and CSVLoader",
-                $"Exception while installing startup phase: {ex}");
+            JSONLoader3.FormatLogger( "error", "Startup Phase for JSONLoader3 and CSVLoader", $"Exception while installing startup phase: {ex}");
         }
     }
 
@@ -75,17 +57,11 @@ public static class AddJSONLoaderStartupPhase
 
         hasPhaseExecuted = true;
 
-        JSONLoader3.FormatLogger(
-            "info",
-            "Startup Phase for JSONLoader3 and CSVLoader",
-            "Executing JSONLoader3 startup phase.");
+        JSONLoader3.FormatLogger( "info", "Startup Phase for JSONLoader3 and CSVLoader", "Executing JSONLoader3 startup phase.");
 
         if (OnStartupPhaseExecuted == null)
         {
-            JSONLoader3.FormatLogger(
-                "error",
-                "Startup Phase for JSONLoader3 and CSVLoader",
-                "Startup phase was triggered, but no callback was assigned.");
+            JSONLoader3.FormatLogger("error", "Startup Phase for JSONLoader3 and CSVLoader", "Startup phase was triggered, but no callback was assigned.");
 
             return;
         }
@@ -94,17 +70,11 @@ public static class AddJSONLoaderStartupPhase
         {
             OnStartupPhaseExecuted.Invoke();
 
-            JSONLoader3.FormatLogger(
-                "info",
-                "Startup Phase for JSONLoader3 and CSVLoader",
-                "JSONLoader3 startup phase completed successfully.");
+            JSONLoader3.FormatLogger( "info", "Startup Phase for JSONLoader3 and CSVLoader", "JSONLoader3 startup phase completed successfully.");
         }
         catch (Exception ex)
         {
-            JSONLoader3.FormatLogger(
-                "error",
-                "Startup Phase for JSONLoader3 and CSVLoader",
-                $"Exception during startup phase: {ex}");
+            JSONLoader3.FormatLogger("error", "Startup Phase for JSONLoader3 and CSVLoader", $"Exception during startup phase: {ex}");
         }
     }
 
@@ -115,10 +85,7 @@ public static class AddJSONLoaderStartupPhase
     /// <param name="targetType">The Type we're trying to Insert After.</param>
     /// <param name="newSystem">The Phase we want to Insert.</param>
     /// <returns>True if we inserted successfully, false otherwise.</returns>
-    private static bool InsertAfter(
-        ref PlayerLoopSystem root,
-        Type targetType,
-        PlayerLoopSystem newSystem)
+    private static bool InsertAfter(ref PlayerLoopSystem root, Type targetType, PlayerLoopSystem newSystem)
     {
         if (root.subSystemList == null)
         {
@@ -131,8 +98,7 @@ public static class AddJSONLoaderStartupPhase
             {
                 PlayerLoopSystem[] systems = root.subSystemList;
 
-                PlayerLoopSystem[] newSystems =
-                    new PlayerLoopSystem[systems.Length + 1];
+                PlayerLoopSystem[] newSystems = new PlayerLoopSystem[systems.Length + 1];
 
                 for (int j = 0; j <= i; j++)
                 {

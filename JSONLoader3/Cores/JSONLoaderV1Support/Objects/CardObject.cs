@@ -247,44 +247,7 @@ public class CardObject
     /// <param name="file"><see cref="file"/></param>
     /// <param name="pluginName"><see cref="pluginName"/></param>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    public CardObject(
-        List<string> fieldsToEdit,
-        string name,
-        string displayedName = "",
-        string description = "",
-        List<string> metaCategories = null,
-        string cardComplexity = "Vanilla",
-        string temple = "Nature",
-        int baseAttack = 0,
-        int baseHealth = 1,
-        bool hideAttackAndHealth = false,
-        int bloodCost = 0,
-        int bonesCost = 0,
-        int energyCost = 0,
-        List<string> gemColors = null,
-        string specialStatIcon = "",
-        List<string> tribes = null,
-        List<string> traits = null,
-        List<string> specialAbilities = null,
-        List<string> abilities = null,
-        List<AbilityData> customAbilities = null,
-        List<SpecialAbilityData> customSpecialAbilities = null,
-        EvolveData evolution = null,
-        string defaultEvolutionName = "",
-        TailData tail = null,
-        IceCubeData iceCube = null,
-        bool flipPortraitForStrafe = false,
-        bool onePerDeck = false,
-        List<string> appearanceBehaviour = null,
-        string texture = "",
-        string altTexture = "",
-        string emissionTexture = "",
-        string titleGraphic = "",
-        string pixelTexture = "",
-        List<string> decals = null,
-        List<TranslatableString> translatables = null,
-        string file = null,
-        string pluginName = null)
+    public CardObject(List<string> fieldsToEdit, string name, string displayedName = "", string description = "", List<string> metaCategories = null, string cardComplexity = "Vanilla", string temple = "Nature", int baseAttack = 0, int baseHealth = 1, bool hideAttackAndHealth = false, int bloodCost = 0, int bonesCost = 0, int energyCost = 0, List<string> gemColors = null, string specialStatIcon = "", List<string> tribes = null, List<string> traits = null, List<string> specialAbilities = null, List<string> abilities = null, List<AbilityData> customAbilities = null, List<SpecialAbilityData> customSpecialAbilities = null, EvolveData evolution = null, string defaultEvolutionName = "", TailData tail = null, IceCubeData iceCube = null, bool flipPortraitForStrafe = false, bool onePerDeck = false, List<string> appearanceBehaviour = null, string texture = "", string altTexture = "", string emissionTexture = "", string titleGraphic = "", string pixelTexture = "", List<string> decals = null, List<TranslatableString> translatables = null, string file = null, string pluginName = null)
     {
         this.fieldsToEdit = fieldsToEdit;
         this.name = JSONLoader3.PluginGuid + "_" + name;
@@ -443,8 +406,7 @@ public class CardObject
                     if (tribes != null)
                     {
                         info.tribes = new List<Tribe>();
-                        info.tribes = tribes.Where(x => !string.IsNullOrEmpty(x))
-                           .Select(x => (Tribe)Enum.Parse(typeof(Tribe), x)).ToList();
+                        info.tribes = tribes.Where(x => !string.IsNullOrEmpty(x)).Select(x => (Tribe)Enum.Parse(typeof(Tribe), x)).ToList();
                     }
                 }
 

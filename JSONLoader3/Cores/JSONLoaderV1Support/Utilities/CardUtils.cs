@@ -369,12 +369,7 @@ public class CardUtils
         translatables.Add(translatableDescription);
         translatables.Add(translatableDefaultEvolutionName);
 
-        CardObject objectCard = new CardObject(fieldsToEdit, name, displayedName, description, metaCategories,
-            cardComplexity, temple, baseAttack, baseHealth, hideAttackAndHealth, bloodCost, bonesCost, energyCost,
-            gemColors, specialStatIcon, tribes, traits, specialAbilities, abilities, customAbilities,
-            customSpecialAbilities, evolution, defaultEvolutionName, tail, iceCube, flipPortraitForStrafe, onePerDeck,
-            appearanceBehaviour, texture, altTexture, emissionTexture, titleGraphic, pixelTexture, decals, translatables, 
-            file, pluginName);
+        CardObject objectCard = new CardObject(fieldsToEdit, name, displayedName, description, metaCategories, cardComplexity, temple, baseAttack, baseHealth, hideAttackAndHealth, bloodCost, bonesCost, energyCost, gemColors, specialStatIcon, tribes, traits, specialAbilities, abilities, customAbilities, customSpecialAbilities, evolution, defaultEvolutionName, tail, iceCube, flipPortraitForStrafe, onePerDeck, appearanceBehaviour, texture, altTexture, emissionTexture, titleGraphic, pixelTexture, decals, translatables, file, pluginName);
         CardInfo info = objectCard.ConvertCardObjectToCardInfo();
         allJLDRCards.Add(info);
     }

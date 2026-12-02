@@ -221,17 +221,7 @@ public class CardObject
     /// <param name="file"><see cref="file"/></param>
     /// <param name="pluginName"><see cref="pluginName"/></param>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    public CardObject(List<string> fieldsToEdit, string name, string modPrefix = "", string displayedName = "",
-        string description = "", List<string> metaCategories = null, int baseAttack = 0, int baseHealth = 0,
-        bool hideAttackAndHealth = false,
-        int bloodCost = 0, int bonesCost = 0, int energyCost = 0, List<string> gemsCost = null,
-        string specialStatIcon = "", List<string> tribes = null, List<string> traits = null,
-        List<string> abilities = null, List<string> specialAbilities = null, string evolveIntoName = "",
-        int evolveTurns = 1, string defaultEvolutionName = "", string tailName = "", string tailLostPortrait = "",
-        string iceCubeName = "", bool flipPortraitForStrafe = false, bool onePerDeck = false,
-        List<string> appearanceBehaviour = null, string texture = "", string emissionTexture = "",
-        string altTexture = "", string altEmissionTexture = "", string pixelTexture = "", string titleGraphic = "",
-        List<string> decals = null, Dictionary<string, string> extensionProperties = null, List<TranslatableString> translatables = null, string file = "", string pluginName = "")
+    public CardObject(List<string> fieldsToEdit, string name, string modPrefix = "", string displayedName = "", string description = "", List<string> metaCategories = null, int baseAttack = 0, int baseHealth = 0, bool hideAttackAndHealth = false, int bloodCost = 0, int bonesCost = 0, int energyCost = 0, List<string> gemsCost = null, string specialStatIcon = "", List<string> tribes = null, List<string> traits = null, List<string> abilities = null, List<string> specialAbilities = null, string evolveIntoName = "", int evolveTurns = 1, string defaultEvolutionName = "", string tailName = "", string tailLostPortrait = "", string iceCubeName = "", bool flipPortraitForStrafe = false, bool onePerDeck = false, List<string> appearanceBehaviour = null, string texture = "", string emissionTexture = "", string altTexture = "", string altEmissionTexture = "", string pixelTexture = "", string titleGraphic = "", List<string> decals = null, Dictionary<string, string> extensionProperties = null, List<TranslatableString> translatables = null, string file = "", string pluginName = "")
     {
         this.fieldsToEdit = fieldsToEdit;
         this.name = modPrefix + "_" + name;

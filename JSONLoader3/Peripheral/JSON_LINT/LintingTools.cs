@@ -24,8 +24,7 @@ public class LintingTools
     /// <typeparam name="Class">The Class in which the Schema is being made for.</typeparam>
     /// <returns>A Tuple (of a List (of a int resembling JSON depth, a string resembling the field Name, a string resembling the string Value), and a bool saying whether it was valid or not).</returns>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    public static (List<(int depth, string propertyName, string propertyValue)> validatedJSON, bool check)
-        LintAgainstSchema<Class>(string file, List<string> JSONSchema, string LoaderName)
+    public static (List<(int depth, string propertyName, string propertyValue)> validatedJSON, bool check) LintAgainstSchema<Class>(string file, List<string> JSONSchema, string LoaderName)
     {
         List<string> JSONFile = LoadInJSONItem(file);
 
@@ -34,17 +33,12 @@ public class LintingTools
             int currentLine = JSONFile.IndexOf(line);
 
             if (currentLine != JSONFile.Count - 1)
-                if ((JSONFile[currentLine + 1].Trim().StartsWith("}") ||
-                     JSONFile[currentLine + 1].Trim().EndsWith("}")) && JSONFile[currentLine].EndsWith(","))
+                if ((JSONFile[currentLine + 1].Trim().StartsWith("}") || JSONFile[currentLine + 1].Trim().EndsWith("}")) && JSONFile[currentLine].EndsWith(","))
                 {
-                    JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                        "Trailing Comma Detected on the Last Line of the JSON.");
-                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                        "This error occurs when the last Key in the JSON has a comma at the end prior to closing a brace.");
-                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                        $"To fix it just remove the comma at the end of line {currentLine}.");
-                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                        $"Here's the full path to the file the issue takes root in: {file}");
+                    JSONLoader3.FormatLogger("ERROR", "LintingTools", "Trailing Comma Detected on the Last Line of the JSON.");
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "This error occurs when the last Key in the JSON has a comma at the end prior to closing a brace.");
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"To fix it just remove the comma at the end of line {currentLine}.");
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
                 }
         }
 
@@ -85,48 +79,33 @@ public class LintingTools
             if (path == string.Empty)
             {
                 JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Something went wrong while doing PathTraversal for {prop.propertyName} the following should help identify what you did wrong.");
-                if (GetTraversalPath(JSONSchemaProeprties,
-                        (prop.depth, prop.propertyName.ToCamelCase(), prop.propertyValue), 2) != string.Empty)
+                if (GetTraversalPath(JSONSchemaProeprties, (prop.depth, prop.propertyName.ToCamelCase(), prop.propertyValue), 2) != string.Empty)
                 {
-                    JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                        $"The casing of {prop.propertyName} within {Path.GetFileNameWithoutExtension(file)} is not correct, it should be in camelCase.");
-                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                        "Basically the Property needs to follow the correct convention which is first word in Lowercase, and the rest of the words first letters Capitalized.");
+                    JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The casing of {prop.propertyName} within {Path.GetFileNameWithoutExtension(file)} is not correct, it should be in camelCase.");
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Basically the Property needs to follow the correct convention which is first word in Lowercase, and the rest of the words first letters Capitalized.");
                     JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "likeThis");
-                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                        "In the JSON the KVP would look like: \"likeThis\": false");
-                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                        $"Here's the full path to the file the issue takes root in: {file}");
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "In the JSON the KVP would look like: \"likeThis\": false");
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
                     return (JSONProperties, false);
                 }
                 else
                 {
                     if (!AllowExtraFieldsCheck(JSONSchema))
                     {
-                        JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                            $"The Property of {prop.propertyName} is not apart of the JSON Schema, please remove it from the JSON entitled {Path.GetFileNameWithoutExtension(file)}.");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            $"If you want to stop seeing these when you make your jsons, just cross check the JSON against the Schema saving it.");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            "Theres a nifty site called JSONEditor that you may find useful, theres a guide in the README.");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            "Additionally you can cross-reference against the Property List we provide in our API's documentation and WIKI's.");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            $"Here's the full path to the file the issue takes root in: {file}");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            $"You can also find the full Schema here: {Path.GetFullPath(LoadSchema.SchemaFolder + Path.DirectorySeparatorChar + LoaderName + Path.DirectorySeparatorChar + $"{LoaderName}_{typeof(Class).Name}_Schema.json")}");
+                        JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The Property of {prop.propertyName} is not apart of the JSON Schema, please remove it from the JSON entitled {Path.GetFileNameWithoutExtension(file)}.");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"If you want to stop seeing these when you make your jsons, just cross check the JSON against the Schema saving it.");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Theres a nifty site called JSONEditor that you may find useful, theres a guide in the README.");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Additionally you can cross-reference against the Property List we provide in our API's documentation and WIKI's.");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"You can also find the full Schema here: {Path.GetFullPath(LoadSchema.SchemaFolder + Path.DirectorySeparatorChar + LoaderName + Path.DirectorySeparatorChar + $"{LoaderName}_{typeof(Class).Name}_Schema.json")}");
                         return (JSONProperties, false);
                     }
                     else
                     {
-                        JSONLoader3.FormatLogger("Warning", "LintingTools",
-                            $"The Property of {prop.propertyName} is not apart of the JSON Schema, please remove it from the JSON entitled {Path.GetFileNameWithoutExtension(file)}.");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            $"Here's the full path to the file the issue takes root in: {file}");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            $"You can also find the full Schema here: {Path.GetFullPath(LoadSchema.SchemaFolder + Path.DirectorySeparatorChar + LoaderName + Path.DirectorySeparatorChar + $"{LoaderName}_{typeof(Class).Name}_Schema.json")}");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            "This is a warning because additionalProperties was enabled for this Object thus we're letting it slide.");
+                        JSONLoader3.FormatLogger("Warning", "LintingTools", $"The Property of {prop.propertyName} is not apart of the JSON Schema, please remove it from the JSON entitled {Path.GetFileNameWithoutExtension(file)}.");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"You can also find the full Schema here: {Path.GetFullPath(LoadSchema.SchemaFolder + Path.DirectorySeparatorChar + LoaderName + Path.DirectorySeparatorChar + $"{LoaderName}_{typeof(Class).Name}_Schema.json")}");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "This is a warning because additionalProperties was enabled for this Object thus we're letting it slide.");
                     }
                 }
             }
@@ -139,12 +118,8 @@ public class LintingTools
                     {
                         requiredFieldTicks[i] = (prop.propertyName, true);
 
-                        JSONLoader3.FormatLogger(
-                            "Debug",
-                            "LintingTools",
-                            $"Ticked \"{prop.propertyName}\" as checked for the Required Properties."
-                        );
-
+                        JSONLoader3.FormatLogger("Debug", "LintingTools", $"Ticked \"{prop.propertyName}\" as checked for the Required Properties.");
+                        
                         break;
                     }
                 }
@@ -160,11 +135,7 @@ public class LintingTools
                         {
                             requiredAllOfFieldTicks[i] = (prop.propertyName, true);
 
-                            JSONLoader3.FormatLogger(
-                                "Debug",
-                                "LintingTools",
-                                $"Ticked \"{prop.propertyName}\" as checked for the Required Properties."
-                            );
+                            JSONLoader3.FormatLogger("Debug", "LintingTools", $"Ticked \"{prop.propertyName}\" as checked for the Required Properties.");
                         }
                     }
                 }
@@ -174,10 +145,7 @@ public class LintingTools
             {
                 List<string> PropertySchema = GetJSONSchemaProperty(path, JSONSchema);
 
-                if (!ValidatePropertyAgainstSchema(prop.propertyName, prop.propertyValue, PropertySchema, file,
-                        Path.GetFullPath(LoadSchema.SchemaFolder + Path.DirectorySeparatorChar + LoaderName +
-                                         Path.DirectorySeparatorChar +
-                                         $"{LoaderName}_{typeof(Class).Name}_Schema.json")))
+                if (!ValidatePropertyAgainstSchema(prop.propertyName, prop.propertyValue, PropertySchema, file, Path.GetFullPath(LoadSchema.SchemaFolder + Path.DirectorySeparatorChar + LoaderName + Path.DirectorySeparatorChar + $"{LoaderName}_{typeof(Class).Name}_Schema.json")))
                 {
                     return (JSONProperties, false);
                 }
@@ -188,12 +156,9 @@ public class LintingTools
         {
             if (!check)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"Missing Required Field: {field} within {Path.GetFileNameWithoutExtension(file)}.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "To Fix this, simply add the field mentioned in the error to the json with the appropriate value.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Missing Required Field: {field} within {Path.GetFileNameWithoutExtension(file)}.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "To Fix this, simply add the field mentioned in the error to the json with the appropriate value.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
                 return (JSONProperties, false);
             }
         }
@@ -213,23 +178,9 @@ public class LintingTools
 
             if (!foundOne)
             {
-                JSONLoader3.FormatLogger(
-                    "ERROR",
-                    "LintingTools",
-                    $"Missing one of the required fields: {string.Join(", ", oneOf)} within {Path.GetFileNameWithoutExtension(file)}."
-                );
-
-                JSONLoader3.FormatLogger(
-                    "AdditionalInformation",
-                    "LintingTools",
-                    $"At least one of the following fields must be present: {string.Join(", ", oneOf)}."
-                );
-
-                JSONLoader3.FormatLogger(
-                    "AdditionalInformation",
-                    "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}"
-                );
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Missing one of the required fields: {string.Join(", ", oneOf)} within {Path.GetFileNameWithoutExtension(file)}.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"At least one of the following fields must be present: {string.Join(", ", oneOf)}.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
 
                 return (JSONProperties, false);
             }
@@ -237,31 +188,13 @@ public class LintingTools
         
         foreach (List<string> alternatives in alternativeNot)
         {
-            List<string> foundFields = JSONProperties
-                .Where(x => alternatives.Contains(x.propertyName))
-                .Select(x => x.propertyName)
-                .Distinct()
-                .ToList();
+            List<string> foundFields = JSONProperties.Where(x => alternatives.Contains(x.propertyName)).Select(x => x.propertyName).Distinct().ToList();
 
             if (foundFields.Count > 1)
             {
-                JSONLoader3.FormatLogger(
-                    "ERROR",
-                    "LintingTools",
-                    $"Multiple mutually exclusive fields were found: {string.Join(", ", foundFields)} within {Path.GetFileNameWithoutExtension(file)}."
-                );
-
-                JSONLoader3.FormatLogger(
-                    "AdditionalInformation",
-                    "LintingTools",
-                    $"Only one of the following fields may be present at a time: {string.Join(", ", alternatives)}."
-                );
-
-                JSONLoader3.FormatLogger(
-                    "AdditionalInformation",
-                    "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}"
-                );
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Multiple mutually exclusive fields were found: {string.Join(", ", foundFields)} within {Path.GetFileNameWithoutExtension(file)}.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Only one of the following fields may be present at a time: {string.Join(", ", alternatives)}.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
 
                 return (JSONProperties, false);
             }
@@ -278,15 +211,11 @@ public class LintingTools
     /// <param name="spelunkingDepth">The Multiplier to the Schema Level.</param>
     /// <returns>A string resembling a Schema Based Traversal Path</returns>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    private static string GetTraversalPath(
-        List<(int depth, string propertyName, string propertyValue)> JSONSchemaProperties,
-        (int depth, string propertyName, string propertyValue) JSON, int spelunkingDepth)
+    private static string GetTraversalPath(List<(int depth, string propertyName, string propertyValue)> JSONSchemaProperties, (int depth, string propertyName, string propertyValue) JSON, int spelunkingDepth)
     {
         List<string> traversalPath = new List<string>();
 
-        int schemaIndex =
-            JSONSchemaProperties.FindIndex(x =>
-                x.propertyName == JSON.propertyName && x.depth == JSON.depth * spelunkingDepth);
+        int schemaIndex = JSONSchemaProperties.FindIndex(x => x.propertyName == JSON.propertyName && x.depth == JSON.depth * spelunkingDepth);
 
         if (schemaIndex == -1)
         {
@@ -317,8 +246,7 @@ public class LintingTools
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
     private static List<(int depth, string propertyName, string propertyValue)> DisectedJSON(List<string> JSONFile)
     {
-        List<(int depth, string propertyName, string propertyValue)> JSONProperty =
-            new List<(int depth, string propertyName, string propertyValue)>();
+        List<(int depth, string propertyName, string propertyValue)> JSONProperty = new List<(int depth, string propertyName, string propertyValue)>();
 
         int currentDepth = 0;
 
@@ -338,17 +266,9 @@ public class LintingTools
                 }
             }
 
-            if (!line.Trim().StartsWith("{") &&
-                !line.Trim().StartsWith("}") &&
-                !line.Trim().StartsWith("[") &&
-                !line.Trim().StartsWith("]") &&
-                line.Trim().Contains(":"))
+            if (!line.Trim().StartsWith("{") && !line.Trim().StartsWith("}") && !line.Trim().StartsWith("[") && !line.Trim().StartsWith("]") && line.Trim().Contains(":"))
             {
-                JSONProperty.Add((
-                    priorDepth,
-                    line.Trim().Substring(0, line.Trim().IndexOf(":")).Trim().Trim('"'),
-                    line.Trim().Substring(line.Trim().IndexOf(":") + 1).Trim().TrimEnd(',')
-                ));
+                JSONProperty.Add((priorDepth, line.Trim().Substring(0, line.Trim().IndexOf(":")).Trim().Trim('"'), line.Trim().Substring(line.Trim().IndexOf(":") + 1).Trim().TrimEnd(',')));
             }
         }
 
@@ -425,9 +345,7 @@ public class LintingTools
             string line = JSONSchema[i].Trim();
 
             // Check for Required before entering any new section on this line.
-            if (line.StartsWith("\"required\": [") &&
-                allOfDepth == -1 &&
-                oneOfDepth == -1)
+            if (line.StartsWith("\"required\": [") && allOfDepth == -1 && oneOfDepth == -1)
             {
                 start = i + 1;
                 break;
@@ -855,17 +773,13 @@ public class LintingTools
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
     internal static List<(int depth, string propertyName, string propertyValue)> GetObjectProperties(string jsonObject)
     {
-        List<string> fakeJSON = new List<string>
-        {
-            "{"
-        };
+        List<string> fakeJSON = new List<string> { "{" };
 
         fakeJSON.AddRange(jsonObject.Trim().Split('\n'));
 
         fakeJSON.Add("}");
 
-        List<(int depth, string propertyName, string propertyValue)> properties =
-            DisectedJSON(fakeJSON);
+        List<(int depth, string propertyName, string propertyValue)> properties = DisectedJSON(fakeJSON);
 
         if (properties.Count == 0)
         {
@@ -874,9 +788,7 @@ public class LintingTools
 
         int objectDepth = properties[0].depth;
 
-        return properties
-            .Where(x => x.depth == objectDepth)
-            .ToList();
+        return properties.Where(x => x.depth == objectDepth).ToList();
     }
     
     /// <summary>
@@ -896,17 +808,14 @@ public class LintingTools
 
         List<string> JSONFile = File.ReadAllLines(file).ToList();
 
-        int propertyIndex = JSONFile.FindIndex(x =>
-            x.Trim().StartsWith($"\"{propertyToFind}\":"));
+        int propertyIndex = JSONFile.FindIndex(x => x.Trim().StartsWith($"\"{propertyToFind}\":"));
 
         if (propertyIndex == -1)
         {
             return new List<(int depth, string propertyName, string propertyValue)>();
         }
 
-        string completeObject = JSONFile[propertyIndex]
-            .Substring(JSONFile[propertyIndex].IndexOf(":") + 1)
-            .Trim();
+        string completeObject = JSONFile[propertyIndex].Substring(JSONFile[propertyIndex].IndexOf(":") + 1).Trim();
 
         int depth = 0;
 
@@ -962,17 +871,14 @@ public class LintingTools
 
         List<string> JSONFile = File.ReadAllLines(file).ToList();
 
-        int propertyIndex = JSONFile.FindIndex(x =>
-            x.Trim().StartsWith($"\"{propertyName}\":"));
+        int propertyIndex = JSONFile.FindIndex(x => x.Trim().StartsWith($"\"{propertyName}\":"));
 
         if (propertyIndex == -1)
         {
             return new List<string>();
         }
 
-        string completeArray = JSONFile[propertyIndex]
-            .Substring(JSONFile[propertyIndex].IndexOf(":") + 1)
-            .Trim();
+        string completeArray = JSONFile[propertyIndex].Substring(JSONFile[propertyIndex].IndexOf(":") + 1).Trim();
 
         int depth = 0;
 
@@ -1021,8 +927,7 @@ public class LintingTools
     {
         List<List<string>> anyOfSchemas = new List<List<string>>();
 
-        int anyOfIndex = JSONSchema.FindIndex(x =>
-            x.Trim().StartsWith("\"anyOf\": ["));
+        int anyOfIndex = JSONSchema.FindIndex(x => x.Trim().StartsWith("\"anyOf\": ["));
 
         if (anyOfIndex == -1)
         {
@@ -1093,8 +998,7 @@ public class LintingTools
     /// <param name="validateAnyOf">Determines whether errors should log or not.</param>
     /// <returns>A true if valid, a false if invalid.</returns>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    private static bool ValidatePropertyAgainstSchema(string jsonPropertyName, string jsonPropertyValue,
-        List<string> PropertySchema, string file, string schemaFile, bool validateAnyOf = false)
+    private static bool ValidatePropertyAgainstSchema(string jsonPropertyName, string jsonPropertyValue, List<string> PropertySchema, string file, string schemaFile, bool validateAnyOf = false)
     {
         string type = "";
         string description = "";
@@ -1125,8 +1029,7 @@ public class LintingTools
             }
         }
 
-        JSONLoader3.FormatLogger("Summary", "LintingTools",
-            $"Property Description for {jsonPropertyName} for ease of access.");
+        JSONLoader3.FormatLogger("Summary", "LintingTools", $"Property Description for {jsonPropertyName} for ease of access.");
         foreach (string line in description.Split('|').ToList())
             JSONLoader3.FormatLogger("Summary", "LintingTools", line.Trim().Replace("\\\"", "\""));
 
@@ -1157,8 +1060,7 @@ public class LintingTools
         }
         else
         {
-            JSONLoader3.FormatLogger("Warning", "LintingTools",
-                $"Could not find {type} support for validating {jsonPropertyName} within this Item Type for validating against the Schema, notify a maintainer if this is not intentional.");
+            JSONLoader3.FormatLogger("Warning", "LintingTools", $"Could not find {type} support for validating {jsonPropertyName} within this Item Type for validating against the Schema, notify a maintainer if this is not intentional.");
         }
 
         return true;
@@ -1179,36 +1081,28 @@ public class LintingTools
     {
         List<List<string>> anyOfSchema = GetAnyOfSchemas(PropertySchema);
 
-        JSONLoader3.FormatLogger("Debug", "LintingTools",
-            $"Found {anyOfSchema.Count} Branches worth of Validators for validating {jsonPropertyName}. Attempting to validate against all of them, only one needs to pass to succeed.");
+        JSONLoader3.FormatLogger("Debug", "LintingTools", $"Found {anyOfSchema.Count} Branches worth of Validators for validating {jsonPropertyName}. Attempting to validate against all of them, only one needs to pass to succeed.");
 
         foreach (List<string> validator in anyOfSchema)
         {
             if (ValidatePropertyAgainstSchema(jsonPropertyName, jsonPropertyValue, validator, file, schemaFile, DefineConfiguration.HideValidationAnyOfErrors.Value))
             {
-                JSONLoader3.FormatLogger("Debug", "LintingTools",
-                    $"This Validator has succeeded in validating {jsonPropertyName} with value of ({jsonPropertyValue})");
+                JSONLoader3.FormatLogger("Debug", "LintingTools", $"This Validator has succeeded in validating {jsonPropertyName} with value of ({jsonPropertyValue})");
                 return true;
             }
             else
             {
-                JSONLoader3.FormatLogger("Debug", "LintingTools",
-                    $"This Validator has failed in validating {jsonPropertyName} with value of ({jsonPropertyValue})");
+                JSONLoader3.FormatLogger("Debug", "LintingTools", $"This Validator has failed in validating {jsonPropertyName} with value of ({jsonPropertyValue})");
             }
         }
 
         if (!validateAnyOf)
         {
-            JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                $"We could not validate {jsonPropertyName} against any of the Validators available for {jsonPropertyName} ensure your value is valid. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-            JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                $"This error triggers when none of the validators for {jsonPropertyName} returned errorless.");
-            JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                $"If you want to fix this, check how the Schema is trying to validate {jsonPropertyName} and ensure ({jsonPropertyValue} is valid against at least one of them.");
-            JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                $"Here's the full path to the file the issue takes root in: {file}");
-            JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                $"You can also find the full Schema here: {schemaFile}");
+            JSONLoader3.FormatLogger("ERROR", "LintingTools", $"We could not validate {jsonPropertyName} against any of the Validators available for {jsonPropertyName} ensure your value is valid. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+            JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"This error triggers when none of the validators for {jsonPropertyName} returned errorless.");
+            JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"If you want to fix this, check how the Schema is trying to validate {jsonPropertyName} and ensure ({jsonPropertyValue} is valid against at least one of them.");
+            JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
+            JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"You can also find the full Schema here: {schemaFile}");
         }
 
         return false;
@@ -1225,8 +1119,7 @@ public class LintingTools
     /// <param name="validateAnyOf">Determines whether errors should log or not.</param>
     /// <returns>A true if valid, a false if invalid.</returns>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    private static bool ValidateString(string jsonPropertyName, string jsonPropertyValue, List<string> PropertySchema,
-        string file, string schemaFile, bool validateAnyOf = false)
+    private static bool ValidateString(string jsonPropertyName, string jsonPropertyValue, List<string> PropertySchema, string file, string schemaFile, bool validateAnyOf = false)
     {
         int minLength = -1;
         Regex pattern = null;
@@ -1239,9 +1132,7 @@ public class LintingTools
             if (line.Contains("\"minLength\": "))
             {
                 minLength = int.Parse(
-                    line.Trim()
-                        .Replace("\"minLength\": ", "")
-                        .Trim('"', ',')
+                    line.Trim().Replace("\"minLength\": ", "").Trim('"', ',')
                 );
             }
 
@@ -1249,18 +1140,14 @@ public class LintingTools
             {
                 pattern = new Regex(
                     Regex.Unescape(
-                        line.Trim()
-                            .Replace("\"pattern\": \"", "")
-                            .Trim('"', ',')
+                        line.Trim().Replace("\"pattern\": \"", "").Trim('"', ',')
                     )
                 );
             }
 
             if (line.Contains("\"default\": \""))
             {
-                @default = line.Trim()
-                    .Replace("\"default\": \"", "").Replace(" ", "D")
-                    .Trim('"', ',');
+                @default = line.Trim().Replace("\"default\": \"", "").Replace(" ", "D").Trim('"', ',');
             }
             
 
@@ -1293,10 +1180,8 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"Invalid String was Found. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "To fix this ensure the Value for this item is properly encases in Quotation marks.");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Invalid String was Found. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "To fix this ensure the Value for this item is properly encases in Quotation marks.");
             }
 
             return false;
@@ -1306,16 +1191,11 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"The string is shorter than the Minimum Length ({minLength}) for {jsonPropertyName} according to the Schema for this Item. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"To fix this just simply extend the length of {jsonPropertyValue} above {minLength}.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Hopefully you'll have it fixed for next load up!!");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The string is shorter than the Minimum Length ({minLength}) for {jsonPropertyName} according to the Schema for this Item. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"To fix this just simply extend the length of {jsonPropertyValue} above {minLength}.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Hopefully you'll have it fixed for next load up!!");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
             }
 
             return false;
@@ -1325,24 +1205,15 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"The string value for {jsonPropertyName} is invalid based on the Regex specified by the Schema for this item ({pattern}). The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"To fix this copy the regex shown above and paste it into the expression box of https://regexr.com/.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Now take your value ({jsonPropertyValue}) and put it in the Text Box below it.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"The Regex will be described under tools, so now just edit your value for {jsonPropertyName} until it is valid.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Now just paste that value back into your JSON Key associated with {jsonPropertyName}, than your set for the next boot.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Keep in mind if it was an image, ensure the image matches that exact name. P.S. If your trying to route folders use '/' after the folders name to go in, and '../' to go in.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Hopefully you'll have it fixed for next load up!!");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The string value for {jsonPropertyName} is invalid based on the Regex specified by the Schema for this item ({pattern}). The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"To fix this copy the regex shown above and paste it into the expression box of https://regexr.com/.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Now take your value ({jsonPropertyValue}) and put it in the Text Box below it.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"The Regex will be described under tools, so now just edit your value for {jsonPropertyName} until it is valid.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Now just paste that value back into your JSON Key associated with {jsonPropertyName}, than your set for the next boot.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Keep in mind if it was an image, ensure the image matches that exact name. P.S. If your trying to route folders use '/' after the folders name to go in, and '../' to go in.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Hopefully you'll have it fixed for next load up!!");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
             }
 
             return false;
@@ -1352,18 +1223,12 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"The string is empty and there is no default value for {jsonPropertyName} either define it or remove it. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"To fix this simply as the error states remove the KVP for {jsonPropertyName}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Alternatively define a value for {jsonPropertyName} you can toggle on Summary in The Config to show the Properties Description for further Information about it..");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Hopefully you'll have it fixed for next load up!!");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The string is empty and there is no default value for {jsonPropertyName} either define it or remove it. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"To fix this simply as the error states remove the KVP for {jsonPropertyName}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Alternatively define a value for {jsonPropertyName} you can toggle on Summary in The Config to show the Properties Description for further Information about it..");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Hopefully you'll have it fixed for next load up!!");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
             }
 
             return false;
@@ -1373,18 +1238,12 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"The string does not match any of the required Enums for {jsonPropertyName} according to the Schema. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"To fix this just ensure the {jsonPropertyName} matches the actual Enums applicable for this field.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Look at the Description for {jsonPropertyName} for a list of possible values for this field.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Hopefully you'll have it fixed for next load up!!");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The string does not match any of the required Enums for {jsonPropertyName} according to the Schema. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"To fix this just ensure the {jsonPropertyName} matches the actual Enums applicable for this field.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Look at the Description for {jsonPropertyName} for a list of possible values for this field.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Hopefully you'll have it fixed for next load up!!");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
             }
 
             return false;
@@ -1404,8 +1263,7 @@ public class LintingTools
     /// <param name="validateAnyOf">Determines whether errors should log or not.</param>
     /// <returns>A true if valid, a false if invalid.</returns>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    private static bool ValidateInteger(string jsonPropertyName, string jsonPropertyValue, List<string> PropertySchema,
-        string file, string schemaFile, bool validateAnyOf = false)
+    private static bool ValidateInteger(string jsonPropertyName, string jsonPropertyValue, List<string> PropertySchema, string file, string schemaFile, bool validateAnyOf = false)
     {
         int minimum = -1;
         int maximum = -1;
@@ -1438,16 +1296,11 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"Invalid Int was Found. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "To fix this ensure the Value for this item is NOT encased in Quotation marks.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Hopefully you'll have it fixed for next load up!!");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Invalid Int was Found. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "To fix this ensure the Value for this item is NOT encased in Quotation marks.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Hopefully you'll have it fixed for next load up!!");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
             }
 
             return false;
@@ -1457,18 +1310,12 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"The value is empty and there is no default value for {jsonPropertyName} either define it or remove it. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"To fix this simply as the error states remove the KVP for {jsonPropertyName}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Alternatively define a value for {jsonPropertyName} you can toggle on Summary in The Config to show the Properties Description for further Information about it..");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Hopefully you'll have it fixed for next load up!!");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The value is empty and there is no default value for {jsonPropertyName} either define it or remove it. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"To fix this simply as the error states remove the KVP for {jsonPropertyName}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Alternatively define a value for {jsonPropertyName} you can toggle on Summary in The Config to show the Properties Description for further Information about it..");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Hopefully you'll have it fixed for next load up!!");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
             }
 
             return false;
@@ -1478,16 +1325,11 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"The Value passed in with {jsonPropertyName} is not a valid Integer. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"The value associated with {jsonPropertyName} did not parse correctly as an Integer, the value being ({jsonPropertyValue})");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Hopefully you'll have it fixed for next load up!!");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The Value passed in with {jsonPropertyName} is not a valid Integer. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"The value associated with {jsonPropertyName} did not parse correctly as an Integer, the value being ({jsonPropertyValue})");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Hopefully you'll have it fixed for next load up!!");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
             }
 
             return false;
@@ -1497,16 +1339,11 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"The value of {jsonPropertyName} is Greater than the Maximum allowed by the Schema for this item, the maximum being {maximum}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"To fix this simply set the value of {jsonPropertyName} to a Integer less than {maximum}.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Hopefully you'll have it fixed for next load up!!");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The value of {jsonPropertyName} is Greater than the Maximum allowed by the Schema for this item, the maximum being {maximum}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"To fix this simply set the value of {jsonPropertyName} to a Integer less than {maximum}.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Hopefully you'll have it fixed for next load up!!");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
             }
 
             return false;
@@ -1516,16 +1353,11 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"The value of {jsonPropertyName} is Less than the Minimum allowed by the Schema for this item, the minimum being {minimum}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"To fix this simply set the value of {jsonPropertyName} to a Integer greater than {minimum}.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Hopefully you'll have it fixed for next load up!!");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The value of {jsonPropertyName} is Less than the Minimum allowed by the Schema for this item, the minimum being {minimum}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"To fix this simply set the value of {jsonPropertyName} to a Integer greater than {minimum}.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Hopefully you'll have it fixed for next load up!!");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
             }
 
             return false;
@@ -1563,16 +1395,11 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"Invalid Boolean was Found. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "To fix this ensure the Value for this item is NOT encased in Quotation marks.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Hopefully you'll have it fixed for next load up!!");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Invalid Boolean was Found. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "To fix this ensure the Value for this item is NOT encased in Quotation marks.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Hopefully you'll have it fixed for next load up!!");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
             }
 
             return false;
@@ -1582,18 +1409,12 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"The value is empty and there is no default value for {jsonPropertyName} either define it or remove it. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"To fix this simply as the error states remove the KVP for {jsonPropertyName}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Alternatively define a value for {jsonPropertyName} you can toggle on Summary in The Config to show the Properties Description for further Information about it..");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Hopefully you'll have it fixed for next load up!!");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The value is empty and there is no default value for {jsonPropertyName} either define it or remove it. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"To fix this simply as the error states remove the KVP for {jsonPropertyName}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Alternatively define a value for {jsonPropertyName} you can toggle on Summary in The Config to show the Properties Description for further Information about it..");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Hopefully you'll have it fixed for next load up!!");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
             }
 
             return false;
@@ -1603,16 +1424,11 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"The Value passed in with {jsonPropertyName} is not a valid Boolean. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"The value associated with {jsonPropertyName} did not parse correctly as an Boolean, the value being ({jsonPropertyValue})");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Hopefully you'll have it fixed for next load up!!");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The Value passed in with {jsonPropertyName} is not a valid Boolean. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"The value associated with {jsonPropertyName} did not parse correctly as an Boolean, the value being ({jsonPropertyValue})");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Hopefully you'll have it fixed for next load up!!");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
             }
 
             return false;
@@ -1622,16 +1438,11 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"The Value passed in with {jsonPropertyName} did not have the correct casing, the Value ({jsonPropertyValue}) must be all lowercase. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"To fix this just make sure the value associated with {jsonPropertyName} is in full lowercase.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Hopefully you'll have it fixed for next load up!!");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The Value passed in with {jsonPropertyName} did not have the correct casing, the Value ({jsonPropertyValue}) must be all lowercase. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"To fix this just make sure the value associated with {jsonPropertyName} is in full lowercase.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Hopefully you'll have it fixed for next load up!!");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
             }
 
             return false;
@@ -1683,8 +1494,7 @@ public class LintingTools
 
         if (JSONProperties.Count == 0)
         {
-            JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                $"Could not dissect object for {jsonPropertyName}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+            JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Could not dissect object for {jsonPropertyName}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
             return false;
         }
 
@@ -1696,8 +1506,7 @@ public class LintingTools
             JSONProperties = JSONProperties.Where(x => x.propertyName != jsonPropertyName).ToList();
         }
 
-        List<(int depth, string propertyName, string propertyValue)>
-            JSONSchemaProperties = DisectedJSON(PropertySchema);
+        List<(int depth, string propertyName, string propertyValue)> JSONSchemaProperties = DisectedJSON(PropertySchema);
 
         List<string> requiredFields = GetRequiredFromSchema(PropertySchema);
         List<List<string>> allOf = GetAllOf(PropertySchema);
@@ -1728,10 +1537,7 @@ public class LintingTools
         {
             int normalizedDepth = prop.depth - objectDepth + 1;
 
-            string path = GetTraversalPath(
-                JSONSchemaProperties,
-                (normalizedDepth, prop.propertyName, prop.propertyValue),
-                2);
+            string path = GetTraversalPath(JSONSchemaProperties, (normalizedDepth, prop.propertyName, prop.propertyValue), 2);
 
             if (path == string.Empty)
             {
@@ -1739,15 +1545,11 @@ public class LintingTools
                 {
                     if (!validateAnyOf)
                     {
-                        JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                            $"The casing of {prop.propertyName} within {Path.GetFileNameWithoutExtension(file)} is not correct, it should be in camelCase.");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            "Basically the Property needs to follow the correct convention which is first word in Lowercase, and the rest of the words first letters Capitalized.");
+                        JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The casing of {prop.propertyName} within {Path.GetFileNameWithoutExtension(file)} is not correct, it should be in camelCase.");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Basically the Property needs to follow the correct convention which is first word in Lowercase, and the rest of the words first letters Capitalized.");
                         JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "likeThis");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            $"In the JSON the KVP would look like: \"likeThis\": false");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            $"Here's the full path to the file the issue takes root in: {file}");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"In the JSON the KVP would look like: \"likeThis\": false");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
                     }
 
                     return false;
@@ -1758,13 +1560,7 @@ public class LintingTools
                 
                 if (additionalPropertiesSchema.Count > 0)
                 {
-                    if (!ValidatePropertyAgainstSchema(
-                            prop.propertyName,
-                            prop.propertyValue,
-                            additionalPropertiesSchema,
-                            file,
-                            schemaFile,
-                            validateAnyOf))
+                    if (!ValidatePropertyAgainstSchema(prop.propertyName, prop.propertyValue, additionalPropertiesSchema, file, schemaFile, validateAnyOf))
                     {
                         return false;
                     }
@@ -1773,18 +1569,12 @@ public class LintingTools
                 {
                     if (!validateAnyOf)
                     {
-                        JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                            $"The Property of {prop.propertyName} is not apart of the JSON Schema, please remove it from the JSON entitled {Path.GetFileNameWithoutExtension(file)}.");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            $"If you want to stop seeing these when you make your jsons, just cross check the JSON against the Schema saving it.");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            "Theres a nifty site called JSONEditor that you may find useful, theres a guide in the README.");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            "Additionally you can cross-reference against the Property List we provide in our API's documentation and WIKI's.");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            $"Here's the full path to the file the issue takes root in: {file}");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            $"You can also find the full Schema here: {schemaFile}");
+                        JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The Property of {prop.propertyName} is not apart of the JSON Schema, please remove it from the JSON entitled {Path.GetFileNameWithoutExtension(file)}.");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"If you want to stop seeing these when you make your jsons, just cross check the JSON against the Schema saving it.");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Theres a nifty site called JSONEditor that you may find useful, theres a guide in the README.");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Additionally you can cross-reference against the Property List we provide in our API's documentation and WIKI's.");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"You can also find the full Schema here: {schemaFile}");
                     }
 
                     return false;
@@ -1793,14 +1583,10 @@ public class LintingTools
                 {
                     if (!validateAnyOf)
                     {
-                        JSONLoader3.FormatLogger("Warning", "LintingTools",
-                            $"The Property of {prop.propertyName} is not apart of the JSON Schema, please remove it from the JSON entitled {Path.GetFileNameWithoutExtension(file)}.");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            $"Here's the full path to the file the issue takes root in: {file}");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            $"You can also find the full Schema here: {schemaFile}");
-                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                            "This is a warning because additionalProperties was enabled for this Object thus we're letting it slide.");
+                        JSONLoader3.FormatLogger("Warning", "LintingTools", $"The Property of {prop.propertyName} is not apart of the JSON Schema, please remove it from the JSON entitled {Path.GetFileNameWithoutExtension(file)}.");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"You can also find the full Schema here: {schemaFile}");
+                        JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "This is a warning because additionalProperties was enabled for this Object thus we're letting it slide.");
                     }
                 }
             }
@@ -1813,11 +1599,7 @@ public class LintingTools
                     {
                         requiredFieldTicks[i] = (prop.propertyName, true);
 
-                        JSONLoader3.FormatLogger(
-                            "Debug",
-                            "LintingTools",
-                            $"Ticked \"{prop.propertyName}\" as checked for the Required Properties."
-                        );
+                        JSONLoader3.FormatLogger("Debug", "LintingTools", $"Ticked \"{prop.propertyName}\" as checked for the Required Properties.");
 
                         break;
                     }
@@ -1834,11 +1616,7 @@ public class LintingTools
                         {
                             requiredAllOfFieldTicks[i] = (prop.propertyName, true);
 
-                            JSONLoader3.FormatLogger(
-                                "Debug",
-                                "LintingTools",
-                                $"Ticked \"{prop.propertyName}\" as checked for the Required Properties."
-                            );
+                            JSONLoader3.FormatLogger("Debug", "LintingTools", $"Ticked \"{prop.propertyName}\" as checked for the Required Properties.");
                         }
                     }
                 }
@@ -1848,12 +1626,7 @@ public class LintingTools
             {
                 List<string> propSchema = GetJSONSchemaProperty(path, PropertySchema);
 
-                if (!ValidatePropertyAgainstSchema(
-                        prop.propertyName,
-                        prop.propertyValue,
-                        propSchema,
-                        file,
-                        schemaFile, validateAnyOf))
+                if (!ValidatePropertyAgainstSchema(prop.propertyName, prop.propertyValue, propSchema, file, schemaFile, validateAnyOf))
                     return false;
             }
         }
@@ -1864,12 +1637,9 @@ public class LintingTools
             {
                 if (!validateAnyOf)
                 {
-                    JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                        $"Missing Required Field: {field} within {Path.GetFileNameWithoutExtension(file)}.");
-                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                        "To Fix this, simply add the field mentioned in the error to the json with the appropriate value.");
-                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                        $"Here's the full path to the file the issue takes root in: {file}");
+                    JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Missing Required Field: {field} within {Path.GetFileNameWithoutExtension(file)}.");
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "To Fix this, simply add the field mentioned in the error to the json with the appropriate value.");
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
                 }
 
                 return false;
@@ -1892,23 +1662,9 @@ public class LintingTools
             {
                 if (!validateAnyOf)
                 {
-                    JSONLoader3.FormatLogger(
-                        "ERROR",
-                        "LintingTools",
-                        $"Missing one of the required fields: {string.Join(", ", oneOf)} within {Path.GetFileNameWithoutExtension(file)}."
-                    );
-
-                    JSONLoader3.FormatLogger(
-                        "AdditionalInformation",
-                        "LintingTools",
-                        $"Exactly one of the following fields must be present: {string.Join(", ", oneOf)}."
-                    );
-
-                    JSONLoader3.FormatLogger(
-                        "AdditionalInformation",
-                        "LintingTools",
-                        $"Here's the full path to the file the issue takes root in: {file}"
-                    );
+                    JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Missing one of the required fields: {string.Join(", ", oneOf)} within {Path.GetFileNameWithoutExtension(file)}." );
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Exactly one of the following fields must be present: {string.Join(", ", oneOf)}." );
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}" );
                 }
 
                 return false;
@@ -1918,23 +1674,9 @@ public class LintingTools
             {
                 if (!validateAnyOf)
                 {
-                    JSONLoader3.FormatLogger(
-                        "ERROR",
-                        "LintingTools",
-                        $"Multiple mutually exclusive required fields were found: {string.Join(", ", oneOf)} within {Path.GetFileNameWithoutExtension(file)}."
-                    );
-
-                    JSONLoader3.FormatLogger(
-                        "AdditionalInformation",
-                        "LintingTools",
-                        $"Exactly one of the following fields may be present: {string.Join(", ", oneOf)}."
-                    );
-
-                    JSONLoader3.FormatLogger(
-                        "AdditionalInformation",
-                        "LintingTools",
-                        $"Here's the full path to the file the issue takes root in: {file}"
-                    );
+                    JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Multiple mutually exclusive required fields were found: {string.Join(", ", oneOf)} within {Path.GetFileNameWithoutExtension(file)}.");
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Exactly one of the following fields may be present: {string.Join(", ", oneOf)}.");
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
                 }
 
                 return false;
@@ -1949,23 +1691,9 @@ public class LintingTools
             {
                 if (!validateAnyOf)
                 {
-                    JSONLoader3.FormatLogger(
-                        "ERROR",
-                        "LintingTools",
-                        $"Multiple mutually exclusive fields were found: {string.Join(", ", foundFields)} within {Path.GetFileNameWithoutExtension(file)}."
-                    );
-
-                    JSONLoader3.FormatLogger(
-                        "AdditionalInformation",
-                        "LintingTools",
-                        $"Only one of the following fields may be present at a time: {string.Join(", ", alternatives)}."
-                    );
-
-                    JSONLoader3.FormatLogger(
-                        "AdditionalInformation",
-                        "LintingTools",
-                        $"Here's the full path to the file the issue takes root in: {file}"
-                    );
+                    JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Multiple mutually exclusive fields were found: {string.Join(", ", foundFields)} within {Path.GetFileNameWithoutExtension(file)}.");
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Only one of the following fields may be present at a time: {string.Join(", ", alternatives)}.");
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
                 }
 
                 return false;
@@ -1995,14 +1723,10 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("Warning", "LintingTools",
-                    $"The Array is empty for {jsonPropertyName} either define it or remove it. The JSON this warming occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"To fix this simply as the error states remove the KVP for {jsonPropertyName}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Alternatively define a value for {jsonPropertyName} you can toggle on Summary in The Config to show the Properties Description for further Information about it..");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "This is a warning because we have never been strict about this, but if you want to stop seeing this warning do the above.");
+                JSONLoader3.FormatLogger("Warning", "LintingTools", $"The Array is empty for {jsonPropertyName} either define it or remove it. The JSON this warming occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"To fix this simply as the error states remove the KVP for {jsonPropertyName}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Alternatively define a value for {jsonPropertyName} you can toggle on Summary in The Config to show the Properties Description for further Information about it..");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "This is a warning because we have never been strict about this, but if you want to stop seeing this warning do the above.");
             }
 
             return true;
@@ -2023,16 +1747,11 @@ public class LintingTools
         {
             if (!validateAnyOf)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                    $"There is duplicated Array Items in the Array {jsonPropertyName}, according to the Schema for this Item, all Array Items must be Unique for {jsonPropertyName}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "To fix this error just ensure all Items of the Array are Unique, e.g. No Repeats within it.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    "Hopefully you'll have it fixed for next load up!!");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools",
-                    $"Here's the full path to the file the issue takes root in: {file}");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"There is duplicated Array Items in the Array {jsonPropertyName}, according to the Schema for this Item, all Array Items must be Unique for {jsonPropertyName}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "To fix this error just ensure all Items of the Array are Unique, e.g. No Repeats within it.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Sadly as it broke here, I'm going to have to call a break, meaning we are going to stop proccessing this item and move on to the next one.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Hopefully you'll have it fixed for next load up!!");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
             }
 
             return false;
@@ -2042,10 +1761,8 @@ public class LintingTools
 
         if (itemSchema.Count == 0)
         {
-            JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                $"Array {jsonPropertyName} has no item schema defined. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-            JSONLoader3.FormatLogger("Warning", "LintingTools",
-                $"Could not find any Schema for validating the Items of the Array {jsonPropertyName}, notify a maintainer if you ever receive this, with a copy of your JSON file.");
+            JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Array {jsonPropertyName} has no item schema defined. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+            JSONLoader3.FormatLogger("Warning", "LintingTools", $"Could not find any Schema for validating the Items of the Array {jsonPropertyName}, notify a maintainer if you ever receive this, with a copy of your JSON file.");
             return false;
         }
 
@@ -2076,13 +1793,11 @@ public class LintingTools
                 jsonDummy.Add($"\"{jsonPropertyName}\": {item}");
                 jsonDummy.Add("}");
 
-                List<(int depth, string propertyName, string propertyValue)> dissectedItem =
-                    DisectedJSON(jsonDummy);
+                List<(int depth, string propertyName, string propertyValue)> dissectedItem = DisectedJSON(jsonDummy);
 
                 if (dissectedItem.Count == 0)
                 {
-                    JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                        $"Could not dissect array item for {jsonPropertyName}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                    JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Could not dissect array item for {jsonPropertyName}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
                     return false;
                 }
                 
@@ -2090,20 +1805,13 @@ public class LintingTools
                 {
                     foreach (string item2 in arrayItems)
                     {
-                        List<string> jsonDummy2 = new List<string>
-                        {
-                            "{",
-                            $"\"{jsonPropertyName}\": {item2}",
-                            "}"
-                        };
+                        List<string> jsonDummy2 = new List<string> { "{", $"\"{jsonPropertyName}\": {item2}", "}" };
 
-                        List<(int depth, string propertyName, string propertyValue)> dissectedItem2 =
-                            DisectedJSON(jsonDummy2);
+                        List<(int depth, string propertyName, string propertyValue)> dissectedItem2 = DisectedJSON(jsonDummy2);
 
                         if (dissectedItem2.Count == 0)
                         {
-                            JSONLoader3.FormatLogger("ERROR", "LintingTools",
-                                $"Could not dissect array item for {jsonPropertyName}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                            JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Could not dissect array item for {jsonPropertyName}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
                             return false;
                         }
 
@@ -2134,8 +1842,7 @@ public class LintingTools
                 }
                 else
                 {
-                    JSONLoader3.FormatLogger("Warning", "LintingTools",
-                        $"Could not find {type} support for validating {jsonPropertyName} within this Item Type for validating against the Schema, notify a maintainer if this is not intentional.");
+                    JSONLoader3.FormatLogger("Warning", "LintingTools", $"Could not find {type} support for validating {jsonPropertyName} within this Item Type for validating against the Schema, notify a maintainer if this is not intentional.");
                     valid = true;
                 }
             }

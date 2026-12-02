@@ -43,11 +43,9 @@ public class CardUtils
             return;
         }
 
-        JSONLoader3.FormatLogger("Debug", "CardUtils",
-            $"Writing JSONLoaderV2's {typeof(Card).Name}'s Schema so that we can Lint against it.");
+        JSONLoader3.FormatLogger("Debug", "CardUtils", $"Writing JSONLoaderV2's {typeof(Card).Name}'s Schema so that we can Lint against it.");
         WriteSchema.WriteJSONSchema<Card>("JSONLoaderV2");
-        JSONLoader3.FormatLogger("Debug", "CardUtils",
-            $"Loading JSONLoaderV2's {typeof(Card).Name}'s Schema so that we can Lint against it.");
+        JSONLoader3.FormatLogger("Debug", "CardUtils", $"Loading JSONLoaderV2's {typeof(Card).Name}'s Schema so that we can Lint against it.");
         List<string> Schema = LoadSchema.FindAndLoadSchema<Card>("JSONLoaderV2");
         
         foreach ((string pluginName, string file) in CardsToLoad)
@@ -60,8 +58,7 @@ public class CardUtils
                 continue;
             }
 
-            JSONLoader3.FormatLogger("Debug", "CardUtils",
-                $"Linting {file} against Schema was Successful, attempting to Parse into a JSONLoaderV2's {typeof(Card).Name}.");
+            JSONLoader3.FormatLogger("Debug", "CardUtils", $"Linting {file} against Schema was Successful, attempting to Parse into a JSONLoaderV2's {typeof(Card).Name}.");
             Parse(validatedJSON, file, pluginName);
         }
     }
@@ -370,12 +367,7 @@ public class CardUtils
         translatables.Add(translatableDescription);
         translatables.Add(translatableDefaultEvolutionName);
 
-        CardObject objectCard = new CardObject(fieldsToEdit, name, modPrefix, displayedName, description,
-            metaCategories, baseAttack, baseHealth, hideAttackAndHealth, bloodCost, bonesCost, energyCost, gemsCost,
-            specialStatIcon, tribes, traits, abilities, specialAbilities, evolveIntoName, evolveTurns,
-            defaultEvolutionName, tailName, tailLostPortrait, iceCubeName, flipPortraitForStrafe, onePerDeck,
-            appearanceBehaviour, texture, emissionTexture, altTexture, altEmissionTexture, pixelTexture, titleGraphic,
-            decals, extensionProperties, translatables, file, pluginName);
+        CardObject objectCard = new CardObject(fieldsToEdit, name, modPrefix, displayedName, description, metaCategories, baseAttack, baseHealth, hideAttackAndHealth, bloodCost, bonesCost, energyCost, gemsCost, specialStatIcon, tribes, traits, abilities, specialAbilities, evolveIntoName, evolveTurns, defaultEvolutionName, tailName, tailLostPortrait, iceCubeName, flipPortraitForStrafe, onePerDeck, appearanceBehaviour, texture, emissionTexture, altTexture, altEmissionTexture, pixelTexture, titleGraphic, decals, extensionProperties, translatables, file, pluginName);
         CardInfo info = objectCard.ConvertCardObjectToCardInfo();
         allJLDR2Cards.Add(info);
     }

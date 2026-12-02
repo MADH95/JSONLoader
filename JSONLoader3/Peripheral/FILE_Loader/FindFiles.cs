@@ -16,6 +16,7 @@ public class FindFiles
     /// The Path to the Executing Assembly.
     /// </summary>
     private static Assembly assembly = Assembly.GetExecutingAssembly();
+
     /// <summary>
     /// The Path to the JSONLoader DLL.
     /// </summary>
@@ -33,8 +34,7 @@ public class FindFiles
             string PathBase = BepInExPath + Path.DirectorySeparatorChar + "plugins";
             if (Directory.Exists(PathBase))
             {
-                JSONLoader3.FormatLogger("Information", "FindFiles",
-                    "We are now attempting to scan for files in which JSONLoader3 or CSVLoader will need to load. If you have verbose lFogging on we'll show all the paths as it happens.");
+                JSONLoader3.FormatLogger("Information", "FindFiles", "We are now attempting to scan for files in which JSONLoader3 or CSVLoader will need to load. If you have verbose lFogging on we'll show all the paths as it happens.");
 
                 List<string> plugins = Directory.GetDirectories(PathBase).ToList();
                 foreach (string plugin in plugins)
@@ -50,21 +50,18 @@ public class FindFiles
                     }
                     else
                     {
-                        JSONLoader3.FormatLogger("Debug", "FindFiles",
-                            $"Checking Plugin: {plugin} for loadable JSON files.");
+                        JSONLoader3.FormatLogger("Debug", "FindFiles", $"Checking Plugin: {plugin} for loadable JSON files.");
                         bool foundJSONPath = false;
 
                         foreach (string JSONPath in DefineConfiguration.JSONLoadingPaths.Value.Split(','))
                         {
-                            string newPath = plugin + Path.DirectorySeparatorChar +
-                                             JSONPath.Trim().Replace('/', Path.DirectorySeparatorChar);
+                            string newPath = plugin + Path.DirectorySeparatorChar + JSONPath.Trim().Replace('/', Path.DirectorySeparatorChar);
 
                             if (Directory.Exists(newPath))
                             {
                                 foundJSONPath = true;
 
-                                List<string> JSONFiles =
-                                    Directory.GetFiles(newPath, "*", SearchOption.AllDirectories).ToList();
+                                List<string> JSONFiles = Directory.GetFiles(newPath, "*", SearchOption.AllDirectories).ToList();
 
                                 foreach (string JSONFile in JSONFiles)
                                 {
@@ -75,11 +72,9 @@ public class FindFiles
 
                         if (!foundJSONPath)
                         {
-                            JSONLoader3.FormatLogger("Debug", "FindFiles",
-                                $"Checking Plugin: {plugin} for loadable JSON files; Recursively because none of the specified folders exist.");
+                            JSONLoader3.FormatLogger("Debug", "FindFiles", $"Checking Plugin: {plugin} for loadable JSON files; Recursively because none of the specified folders exist.");
 
-                            List<string> JSONFiles =
-                                Directory.GetFiles(plugin, "*", SearchOption.AllDirectories).ToList();
+                            List<string> JSONFiles = Directory.GetFiles(plugin, "*", SearchOption.AllDirectories).ToList();
 
                             foreach (string JSONFile in JSONFiles)
                             {
@@ -91,8 +86,7 @@ public class FindFiles
                     if (DefineConfiguration.toggleRecursiveOnPlugin.Value)
                     {
                         JSONLoader3.FormatLogger("Debug", "FindFiles", $"Checking Plugin: {plugin} for loadable CSV files; Recursively.");
-                        List<string> CSVFiles = Directory.GetFiles(plugin, "*", SearchOption.AllDirectories)
-                            .ToList();
+                        List<string> CSVFiles = Directory.GetFiles(plugin, "*", SearchOption.AllDirectories).ToList();
                         foreach (string CSVFile in CSVFiles)
                         {
                             HandleCSVFile(CSVFile, plugin);
@@ -100,21 +94,18 @@ public class FindFiles
                     }
                     else
                     {
-                        JSONLoader3.FormatLogger("Debug", "FindFiles",
-                            $"Checking Plugin: {plugin} for loadable CSV files.");
+                        JSONLoader3.FormatLogger("Debug", "FindFiles", $"Checking Plugin: {plugin} for loadable CSV files.");
                         bool foundCSVPath = false;
 
                         foreach (string CSVPath in DefineConfiguration.CSVLoadingPaths.Value.Split(','))
                         {
-                            string newPath = plugin + Path.DirectorySeparatorChar +
-                                             CSVPath.Trim().Replace('/', Path.DirectorySeparatorChar);
+                            string newPath = plugin + Path.DirectorySeparatorChar + CSVPath.Trim().Replace('/', Path.DirectorySeparatorChar);
 
                             if (Directory.Exists(newPath))
                             {
                                 foundCSVPath = true;
 
-                                List<string> CSVFiles =
-                                    Directory.GetFiles(newPath, "*", SearchOption.AllDirectories).ToList();
+                                List<string> CSVFiles = Directory.GetFiles(newPath, "*", SearchOption.AllDirectories).ToList();
 
                                 foreach (string CSVFile in CSVFiles)
                                 {
@@ -125,11 +116,9 @@ public class FindFiles
 
                         if (!foundCSVPath)
                         {
-                            JSONLoader3.FormatLogger("Debug", "FindFiles",
-                                $"Checking Plugin: {plugin} for loadable CSV files; Recursively because none of the specified folders exist.");
+                            JSONLoader3.FormatLogger("Debug", "FindFiles", $"Checking Plugin: {plugin} for loadable CSV files; Recursively because none of the specified folders exist.");
 
-                            List<string> CSVFiles =
-                                Directory.GetFiles(plugin, "*", SearchOption.AllDirectories).ToList();
+                            List<string> CSVFiles = Directory.GetFiles(plugin, "*", SearchOption.AllDirectories).ToList();
 
                             foreach (string CSVFile in CSVFiles)
                             {
@@ -141,18 +130,14 @@ public class FindFiles
             }
             else
             {
-                JSONLoader3.FormatLogger("Error", "FindFiles",
-                    "Your install is missing a 'plugins' Folder, please ensure there is one if you are seeing this error arise and that it is lowercase.");
-                JSONLoader3.FormatLogger("ExtendedInformation", "FindFiles",
-                    "This error is mainly because for whatever reason you either don't have a 'plugins' folder, or your 'plugins' folder was capitalized wrong.");
+                JSONLoader3.FormatLogger("Error", "FindFiles", "Your install is missing a 'plugins' Folder, please ensure there is one if you are seeing this error arise and that it is lowercase.");
+                JSONLoader3.FormatLogger("ExtendedInformation", "FindFiles", "This error is mainly because for whatever reason you either don't have a 'plugins' folder, or your 'plugins' folder was capitalized wrong.");
             }
         }
         else
         {
-            JSONLoader3.FormatLogger("Error", "FindFiles",
-                "Not sure how this is even running right now, but this error is because JSONLoader was not found within the BepInEx path.");
-            JSONLoader3.FormatLogger("ExtendedInformation", "FindFiles",
-                "This error occurs primarily when this Plugin was not placed under the Plugins Folder, or if the Plugins folder could not be found. We expect Lowercase for the Path.");
+            JSONLoader3.FormatLogger("Error", "FindFiles", "Not sure how this is even running right now, but this error is because JSONLoader was not found within the BepInEx path.");
+            JSONLoader3.FormatLogger("ExtendedInformation", "FindFiles", "This error occurs primarily when this Plugin was not placed under the Plugins Folder, or if the Plugins folder could not be found. We expect Lowercase for the Path.");
         }
     }
 
@@ -168,7 +153,7 @@ public class FindFiles
         {
             return;
         }
-        
+
         if (JSONFile.EndsWith("_example.jldr", StringComparison.OrdinalIgnoreCase) || JSONFile.EndsWith("_example.jldr2", StringComparison.OrdinalIgnoreCase) || JSONFile.EndsWith("_example.jldr3", StringComparison.OrdinalIgnoreCase))
         {
             return;
@@ -182,7 +167,7 @@ public class FindFiles
                 HandleJSONFile(JSONFileNew, plugin);
             }
         }
-        
+
         if (JSONFile.EndsWith(".jldr", StringComparison.OrdinalIgnoreCase))
         {
             LoadFiles.JLDRFiles.Add((plugin, JSONFile));
@@ -195,10 +180,10 @@ public class FindFiles
         {
             LoadFiles.JLDR3Files.Add((plugin, JSONFile));
         }
-                                
+
         JSONLoader3.FormatLogger("Debug", "FindFiles", $"Found File: {JSONFile} to load.");
     }
-    
+
     /// <summary>
     /// A function used to handle Files for CSVLoader.
     /// </summary>
@@ -225,11 +210,12 @@ public class FindFiles
                 HandleCSVFile(CSVFileNew, plugin);
             }
         }
+
         if (CSVFile.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
         {
             LoadFiles.CSVFiles.Add((plugin, CSVFile));
         }
-                                
+
         JSONLoader3.FormatLogger("Debug", "FindFiles", $"Found File: {CSVFile} to load.");
     }
 
@@ -252,10 +238,10 @@ public class FindFiles
             {
                 return newPath;
             }
-            
+
             newPath = Path.GetDirectoryName(newPath);
         }
-        
+
         return null;
     }
 }
