@@ -148,11 +148,11 @@
 <summary>JSONLoader 2.0.0 Changelog</summary>
 
 ## 2.7.0
-* Integrate a new TS-Build.bat system to automate package creation for Thunderstore (Supporting runtimes for Windows, Linux, and Mac)
+* Integrate a new TS-Build bat file to automate package creation for Thunderstore (Supporting runtimes for Windows, Linux, and Mac)
 * Refactor Repository to be much nicer for someone wanting to work on it.
 * Fix the usings in `Interpreter.cs` under Configils to be all above the namespace.
 * Rework the Repositories Dependency System for purposes of Building and making sure we can depend without it going to the Thunderstore Package.
-* Add a runner associated with the bat which automatically runs with the correct terminal system. (If your a MAC/LINUX user feel free to make a version of TS-Build.bat and I can hook it in!)
+* Add a runner associated with the bat which automatically runs with the correct terminal system. (If your a MAC/LINUX user feel free to make a version of the TS-Build bat file and I can hook it in!)
 * Move Examples, Schemas, and anything package related to `Thunderstore-Package-Elements`.
 * Rename class `Program.cs` to `Plugin.cs`.
 * Upgraded BepInEx related Dependencies, and adopted `BepInEx.AssemblyPublicizer.MSBuild 0.4.3` for publicizing dependency dlls.
