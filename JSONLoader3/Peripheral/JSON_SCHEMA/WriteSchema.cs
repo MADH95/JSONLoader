@@ -354,7 +354,7 @@ public class WriteSchema
                                              {{new string(' ', Indentation * 4)}}"type": "{{type.value.ToLower()}}",
                          """;
 
-            if (type.value == "string")
+            if (type.value.ToLower() == "string")
             {
                 // Optional Enums Values
                 (string field, string value) enums = anyOfPropPropsFields.FirstOrDefault(x => x.field == "Enums");

@@ -16,7 +16,7 @@ public class Card
     ///
     /// New Description from JSONLoader v3.0.0: Any items applied within this field will be used for overwriting the In-Game card associated with the field 'name'.
     /// </summary>
-    [Tooltip("Items(True) | ItemType(string) | UniqueItems(true) | Enums(displayedName, description, metaCategories, cardComplexity, temple, baseAttack, baseHealth, hideAttackAndHealth, bloodCost, bonesCost, energyCost, gemColors, specialStatIcon, tribes, traits, specialAbilities, abilities, customAbilities, customSpecialAbilities, evolution, defaultEvolutionName, tail, iceCube, flipPortraitForStrafe, onePerDeck, appearanceBehavior, texture, altTexture, emissionTexture, titleGraphic, pixelTexture, decals)")]
+    [Tooltip("Items(True) | ItemType(string) | UniqueItems(true) | Enums(displayedName, description, metaCategories, cardComplexity, temple, baseAttack, baseHealth, hideAttackAndHealth, bloodCost, bonesCost, energyCost, gemColors, specialStatIcon, tribes, traits, specialAbilities, abilities, customAbilities, customSpecialAbilities, evolution, defaultEvolutionName, tail, iceCube, flipPortraitForStrafe, onePerDeck, appearanceBehaviour, texture, altTexture, emissionTexture, titleGraphic, pixelTexture, decals)")]
     public List<string> fieldsToEdit;
     /// <summary>
     /// Original Description from JSONLoader v1.7.2: "A string for the name the game will use to identify the card - should contain no spaces. When editing, this field must match the card's name (See Card Names.txt for a list of ingame card names)" |

@@ -518,7 +518,7 @@ public class CardObject
                     Sprite sprite = ScanImages.ParseImage(pluginName, texture);
 
                     if (sprite != null)
-                        info.SetEmissivePortrait(sprite);
+                        info.SetPortrait(sprite);
                 }
                 
                 if (fieldsToEdit.Contains("emissionTexture"))

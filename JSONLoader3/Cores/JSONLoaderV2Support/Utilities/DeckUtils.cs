@@ -142,7 +142,7 @@ public class DeckUtils
                         {
                             if (propertyName == $"title_{lang}" && depth == 2)
                             {
-                                translatableTitle.ReplaceTranslation(lang, propertyValue.Trim('\"'));
+                                translatableTitle.ReplaceTranslation(lang, propertyValue2.Trim('\"'));
                                 JSONLoader3.FormatLogger("Verbose", "DeckUtils", $"Found {propertyName} with value of ({translatableTitle.GetTranslation(lang)}) successfully while parsing {typeof(Deck).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
                             }
                         }

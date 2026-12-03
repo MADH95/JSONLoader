@@ -32,7 +32,7 @@ namespace JSONLoader3
         /// <summary>
         /// This resembles the Version of the API, when this is updated make sure to update the value.
         /// </summary>
-        public const string PluginVersion = "3.0.0.00001006";
+        public const string PluginVersion = "3.0.0.00001007";
         // Major, Minor, Patch - Nightly - Major (00), Minor (00), Patch (05), the (0) between indicate dash separators.
 
         /// <summary>
@@ -56,9 +56,9 @@ namespace JSONLoader3
         /// </summary>
         private static Color256 Debug = new Color256("Dulled", 248);
         /// <summary>
-        /// This color is associated with the ExtendedInformation Logging Level.
+        /// This color is associated with the AdditionalInformation Logging Level.
         /// </summary>
-        private static Color256 ExtendedInformation = new Color256("Italic", 228);
+        private static Color256 AdditionalInformation = new Color256("Italic", 228);
         /// <summary>
         /// This color is associated with the SummaryInformation Logging Level.
         /// </summary>
@@ -160,7 +160,7 @@ namespace JSONLoader3
                 LogToBepInExFile(LogLevel.Debug, source, message);
             } else if ((level.ToLower() == "additionalinfo" || level.ToLower() == "additionalinformation") && DefineConfiguration.ShowAdditionalInformation.Value)
             {
-                Console.WriteLine(ExtendedInformation.Format() + $"[({source}) Additional Information]: "+ message + ANSICodeLists.ResetColor);
+                Console.WriteLine(AdditionalInformation.Format() + $"[({source}) Additional Information]: "+ message + ANSICodeLists.ResetColor);
                 LogToBepInExFile(LogLevel.Message, source, message);
             } else if (level.ToLower() == "summary" && DefineConfiguration.ShowSummary.Value)
             {

@@ -3,6 +3,17 @@
 <details open>
 <summary>JSONLoader 3.0.0 Changelog</summary>
 
+## 3.0.0-Nightly-0.1.7
+* Add Logging related to `ScanImages` related bugs.
+* Add Logging for when a image does not load correctly.
+* Fix Log Levels called in `FindFiles` to use `AdditionalInformation` instead of `ExtendedInformation`.
+* Fix a Bug with the `TranslatableString` Title under `DeckUtils`.
+* Fix a Bug with the `texture` field when editing a card under the `JLDR2` core.
+* Fix a Bug with the `fieldsToEdit` enums under the `JLDR` core.
+* Fix a Bug with the `WriteSchema`'s `HandleAnyOf` to `.ToLower()` the type that is checked after being written as apart of the `AnyOf`.
+* Enforce Fallback behaviour across `ScanImages`, and log when an image failed to load via `Texture2D.LoadImage()`, from any of the three paths.
+* Did some Stylelinting, and updated the Changelog for version `2.7.0`.
+
 ## 3.0.0-Nightly-0.1.6
 * Added Translation support to Display Fields.
 * Added Schema Generation support for Translation Fields

@@ -131,13 +131,13 @@ public class FindFiles
             else
             {
                 JSONLoader3.FormatLogger("Error", "FindFiles", "Your install is missing a 'plugins' Folder, please ensure there is one if you are seeing this error arise and that it is lowercase.");
-                JSONLoader3.FormatLogger("ExtendedInformation", "FindFiles", "This error is mainly because for whatever reason you either don't have a 'plugins' folder, or your 'plugins' folder was capitalized wrong.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "FindFiles", "This error is mainly because for whatever reason you either don't have a 'plugins' folder, or your 'plugins' folder was capitalized wrong.");
             }
         }
         else
         {
             JSONLoader3.FormatLogger("Error", "FindFiles", "Not sure how this is even running right now, but this error is because JSONLoader was not found within the BepInEx path.");
-            JSONLoader3.FormatLogger("ExtendedInformation", "FindFiles", "This error occurs primarily when this Plugin was not placed under the Plugins Folder, or if the Plugins folder could not be found. We expect Lowercase for the Path.");
+            JSONLoader3.FormatLogger("AdditionalInformation", "FindFiles", "This error occurs primarily when this Plugin was not placed under the Plugins Folder, or if the Plugins folder could not be found. We expect Lowercase for the Path.");
         }
     }
 

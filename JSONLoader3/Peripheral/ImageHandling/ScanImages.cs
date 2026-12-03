@@ -23,14 +23,17 @@ public class ScanImages
     {
         if (imagePath.StartsWith("data:image/png;base64,") || imagePath.StartsWith("base64:"))
         {
+            JSONLoader3.FormatLogger("Info", "ScanImages", "Using the Base64 path for this item.");
             return GetTextureFromBase64(imagePath);
         }
 
         if (!imagePath.Contains("/"))
         {
+            JSONLoader3.FormatLogger("Info", "ScanImages", "Using the Path-Based path for this item.");
             return GetSpriteFromFileName(imagePath, plugin);
         }
 
+        JSONLoader3.FormatLogger("Info", "ScanImages", "Using the Recursive path for this item.");
         return GetTextureFromPluginAndPath(plugin, imagePath);
     }
     
@@ -50,7 +53,20 @@ public class ScanImages
 
                 Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 texture.filterMode = FilterMode.Point;
-                texture.LoadImage(bytes);
+                bool loaded = texture.LoadImage(bytes);
+
+                if (!loaded)
+                {
+                    JSONLoader3.FormatLogger("Error", "ScanImages", $"Failed to load base64 to texture: {path}");
+                    
+                    Texture2D fallbackTexture = new Texture2D(114, 94);
+
+                    return Sprite.Create(
+                        fallbackTexture,
+                        new Rect(0f, 0f, 114f, 94f),
+                        new Vector2(0.5f, 0.5f)
+                    ).texture;
+                }
 
                 return texture;
             }
@@ -61,6 +77,14 @@ public class ScanImages
                 JSONLoader3.FormatLogger("Debug", "ScanImages", e.Message + " " + e.Source);
                 JSONLoader3.FormatLogger("Debug", "ScanImages", "Printing Stack Trace");
                 JSONLoader3.FormatLogger("Debug", "ScanImages", e.StackTrace);
+                
+                Texture2D fallbackTexture = new Texture2D(114, 94);
+
+                return Sprite.Create(
+                    fallbackTexture,
+                    new Rect(0f, 0f, 114f, 94f),
+                    new Vector2(0.5f, 0.5f)
+                ).texture;
             }
         }
 
@@ -73,7 +97,20 @@ public class ScanImages
 
                 Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 texture.filterMode = FilterMode.Point;
-                texture.LoadImage(bytes);
+                bool loaded = texture.LoadImage(bytes);
+
+                if (!loaded)
+                {
+                    JSONLoader3.FormatLogger("Error", "ScanImages", $"Failed to load base64 to texture: {path}");
+                    
+                    Texture2D fallbackTexture = new Texture2D(114, 94);
+
+                    return Sprite.Create(
+                        fallbackTexture,
+                        new Rect(0f, 0f, 114f, 94f),
+                        new Vector2(0.5f, 0.5f)
+                    ).texture;
+                }
 
                 return texture;
             }
@@ -84,6 +121,14 @@ public class ScanImages
                 JSONLoader3.FormatLogger("Debug", "ScanImages", e.Message + " " + e.Source);
                 JSONLoader3.FormatLogger("Debug", "ScanImages", "Printing Stack Trace");
                 JSONLoader3.FormatLogger("Debug", "ScanImages", e.StackTrace);
+                
+                Texture2D fallbackTexture = new Texture2D(114, 94);
+
+                return Sprite.Create(
+                    fallbackTexture,
+                    new Rect(0f, 0f, 114f, 94f),
+                    new Vector2(0.5f, 0.5f)
+                ).texture;
             }
         }
 
@@ -170,6 +215,10 @@ public class ScanImages
                 }
             }
         }
+        
+        JSONLoader3.FormatLogger("Error", "ScanImages", $"File not found for {fileName} with associated path of: {pluginPath}.");
+        JSONLoader3.FormatLogger("AdditionalInformation", "ScanImages", $"We tried recursively looking for a png file with the File Name of {fileName}, and failed.");
+        JSONLoader3.FormatLogger("AdditionalInformation", "ScanImages", $"To resolve this, just make sure a texture exists with {fileName} and ensure its a png file.");
 
         Texture2D fallbackTexture = new Texture2D(114, 94);
 
@@ -206,7 +255,20 @@ public class ScanImages
         {
             byte[] data = File.ReadAllBytes(imageToLoad);
             Texture2D texture2D = new Texture2D(2, 2, TextureFormat.RGBA32, false); // Use RGBA32 format for better color representation
-            texture2D.LoadImage(data);
+            bool loaded = texture2D.LoadImage(data);
+
+            if (!loaded)
+            {
+                JSONLoader3.FormatLogger("Error", "ScanImages", $"Failed to load Texture for {fileName} at path: {imagePath}");
+                    
+                Texture2D fallbackTexture = new Texture2D(114, 94);
+
+                return Sprite.Create(
+                    fallbackTexture,
+                    new Rect(0f, 0f, 114f, 94f),
+                    new Vector2(0.5f, 0.5f)
+                ).texture;
+            }
             return texture2D;
         }
         JSONLoader3.FormatLogger("Error", "ScanImages", $"Texture not found at path: {imageToLoad}");
