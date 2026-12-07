@@ -3,6 +3,9 @@
 <details open>
 <summary>JSONLoader 3.0.0 Changelog</summary>
 
+## 3.0.0-Nightly-0.2.1
+* Actually update the Shell, our Build System didn't update the dlls in the Packages Dependencies Folder, thus forth it didn't ship the updated versions.
+
 ## 3.0.0-Nightly-0.2.0
 This one is a large update, thus we are breaking this up into subsections for an easier read of the changes. More documentation related to these will be found on our wiki. This also changes a lot about how things are loaded and handled internally. It also reinstates the `OLD API` if you can't tell by the changed `3.0.0-Nightly-0.1.3` changelog regarding it.
 

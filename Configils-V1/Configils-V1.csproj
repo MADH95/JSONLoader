@@ -15,6 +15,7 @@
         <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
         <IncludeBuildOutput>false</IncludeBuildOutput>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <OutputPath>..\JSONLoader3\Dependencies\ConfigilsV1\</OutputPath>
     </PropertyGroup>
 

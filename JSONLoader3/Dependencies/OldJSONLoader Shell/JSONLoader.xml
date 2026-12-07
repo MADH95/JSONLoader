@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>JSONLoader</name>
+    </assembly>
+    <members>
+        <member name="T:JLPlugin.Plugin">
+            <summary>
+            The Stubbed Plugin.
+            </summary>
+        </member>
+        <member name="F:JLPlugin.Plugin.PluginGuid">
+            <summary>
+            The Plugins GUID
+            </summary>
+        </member>
+        <member name="F:JLPlugin.Plugin.PluginName">
+            <summary>
+            The Plugins Name
+            </summary>
+        </member>
+        <member name="F:JLPlugin.Plugin.PluginVersion">
+            <summary>
+            The Plugins Version.
+            </summary>
+        </member>
+        <member name="M:JLPlugin.Plugin.Awake">
+            <summary>
+            A stubbed Awake function thats called during load.
+            </summary>
+        </member>
+    </members>
+</doc>
