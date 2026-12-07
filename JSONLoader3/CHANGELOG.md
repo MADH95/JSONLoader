@@ -3,6 +3,9 @@
 <details open>
 <summary>JSONLoader 3.0.0 Changelog</summary>
 
+## 3.0.0-Nightly-0.2.2
+* Properly mark `MyAwesomeTribe_Tribe` as a Example File to prevent it from loading.
+
 ## 3.0.0-Nightly-0.2.1
 * Actually update the Shell, our Build System didn't update the dlls in the Packages Dependencies Folder, thus forth it didn't ship the updated versions.
 
