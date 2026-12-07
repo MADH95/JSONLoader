@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using BepInEx;
 using BepInEx.Logging;
 using Cecil_Libraries.ANSI_Utils.Lists;
@@ -6,8 +7,11 @@ using Cecil_Libraries.ANSI_Utils.Objects;
 using DiskCardGame;
 using HarmonyLib;
 using JSONLoader3.Peripheral.FILE_Loader;
+using JSONLoader3.Subperipheral.Hotkeys;
+using JSONLoader3.Subperipheral.JSONLoaderAPI.Shared.Utils;
 using JSONLoader3.Subperipheral.JSONLoaderConfiguration;
 using JSONLoader3.Subperipheral.JSONLoaderStartupPhase;
+using JSONLoader3.Subperipheral.ReloadUtils;
 using UnityEngine;
 using UnityEngine.LowLevel;
 using Color = Cecil_Libraries.ANSI_Utils.Objects.Color;
@@ -32,7 +36,7 @@ namespace JSONLoader3
         /// <summary>
         /// This resembles the Version of the API, when this is updated make sure to update the value.
         /// </summary>
-        public const string PluginVersion = "3.0.0.00001007";
+        public const string PluginVersion = "3.0.0.00002000";
         // Major, Minor, Patch - Nightly - Major (00), Minor (00), Patch (05), the (0) between indicate dash separators.
 
         /// <summary>
@@ -50,7 +54,7 @@ namespace JSONLoader3
         /// <summary>
         /// This color is associated with the Verbose Logging Level.
         /// </summary>
-        private static Color256 Verbose = new Color256("Highlight", 248);
+        private static Color256 Verbose = new Color256("Overlined", 248);
         /// <summary>
         /// This color is associated with the Debug Logging Level.
         /// </summary>
@@ -65,6 +69,7 @@ namespace JSONLoader3
         private static Color256 SummaryInformation = new Color256("Framed", 219);
         
         private static ManualLogSource BepInExLogger;
+        private static bool StartupCompleted = false;
 
         /// <summary>
         /// Sets up some of the API including making our Startup Phase.
@@ -72,11 +77,27 @@ namespace JSONLoader3
         public void Awake()
         {
             BepInExLogger = Logger;
-            AddJSONLoaderStartupPhase.OnStartupPhaseExecuted = JSONLoaderStartupPhase;
-            AddJSONLoaderStartupPhase.Install();
-            FormatLogger("info", "Initialization for JSONLoader3 and CSVLoader", "JSONLoader3 startup phase armed.");
             DefineConfiguration.DefineConfigs(Config);
             FormatLogger("info", "Initialization for JSONLoader3 and CSVLoader","Finished Creating JSONLoader3 and CSVLoader Configuration");
+            HotkeyHelper.Instantiate();
+            FormatLogger("info", "Initialization for JSONLoader3 and CSVLoader","Finished Inserting Keys to HotkeyHelper");
+            HotkeyInserter.RegisterConfigConverter();
+            FormatLogger("info", "Initialization for JSONLoader3 and CSVLoader","Finished Registering our Hotkey Configuration Type.");
+            ReloadableHotkey.InsertReloadableHotkey(Config);
+            FormatLogger("info", "Initialization for JSONLoader3 and CSVLoader","Finished Registering our Reload Keybind.");
+            Subperipheral.JSONLoaderAPI.JSONLoaderV1Support.CardAPI.InsertHandlers();
+            Subperipheral.JSONLoaderAPI.JSONLoaderV2Support.CardAPI.InsertHandlers();
+            Subperipheral.JSONLoaderAPI.JSONLoaderV2Support.StarterDeckAPI.InsertHandlers();
+            Subperipheral.JSONLoaderAPI.JSONLoaderV2Support.TribeAPI.InsertHandlers();
+            FormatLogger("info", "Initialization for JSONLoader3 and CSVLoader","Finished Initializing JSONLoader API.");
+            Cacher.ClearCache(DefineConfiguration.OLDJsonAPICachePath.Value);
+            Cacher.ClearCache(DefineConfiguration.NEWJsonAPICachePath.Value);
+            FormatLogger("info", "Initialization for JSONLoader3 and CSVLoader","Finished Cleaning JSONLoader API Cache.");
+            FormatLogger("Info", "JSONLoaderShell", $"Note you will see a new cache folder for the OLD API located at: {Cacher.ResolveCacheDirectory(DefineConfiguration.OLDJsonAPICachePath.Value)}");
+            FormatLogger("Info", "JSONLoaderShell", $"Note you will see a new cache folder for the NEW API located at: {Cacher.ResolveCacheDirectory(DefineConfiguration.NEWJsonAPICachePath.Value)}");
+            AddJSONLoaderStartupPhase.OnStartupPhaseExecuted = JSONLoaderStartupPhase;
+            AddJSONLoaderStartupPhase.Install();
+            FormatLogger("info", "Initialization for JSONLoader3 and CSVLoader", "Finished Installing custom Startup Phase.");
             FormatLogger("info", "Initialization for JSONLoader3 and CSVLoader", $"If you find the errors unhelpful, toggle on AdditionalInformation in: {Config.ConfigFilePath}");
         }
         
@@ -96,6 +117,18 @@ namespace JSONLoader3
                 FormatLogger("info", "Initialization for JSONLoader3 and CSVLoader",$"Successfully Loaded JSONLoaderV2 {typeof(Cores.JSONLoaderV2Support.Schemas.Card).Name}: {info.name}");
             }
             FormatLogger("info", "Initialization for JSONLoader3 and CSVLoader","Finished Loading JSONLoader, JSONLoader2, JSONLoader3 and CSVLoader.");
+            StartupCompleted = true;
+        }
+        
+        /// <summary>
+        /// Handles the Updating of JSONLoader's Runtime Systems.
+        /// </summary>
+        public void Update()
+        {
+            if (!StartupCompleted)
+                return;
+
+            HotkeyExecutor.ExecuteHotkeys();
         }
 
         /// <summary>
@@ -145,40 +178,40 @@ namespace JSONLoader3
             if (level.ToLower() == "error")
             {
                 Console.WriteLine(Error.Format() + $"[({source}) Error]: " + message + ANSICodeLists.ResetColor);
-                LogToBepInExFile(LogLevel.Error, source, message);
+                LogToBepInExFile(LogLevel.Error, "Error", source, message);
             } else if (level.ToLower() == "warning")
             {
                 Console.WriteLine(Warning.Format() + $"[({source}) Warning]: "+ message + ANSICodeLists.ResetColor);
-                LogToBepInExFile(LogLevel.Warning, source, message);
+                LogToBepInExFile(LogLevel.Warning, "Warning", source, message);
             } else if (level.ToLower() == "info" || level.ToLower() == "information")
             {
                 Console.WriteLine(Information.Format() + $"[({source}) Information]: "+ message + ANSICodeLists.ResetColor);
-                LogToBepInExFile(LogLevel.Info, source, message);
+                LogToBepInExFile(LogLevel.Info, "Information", source, message);
             } else if (level.ToLower() == "debug" && DefineConfiguration.ShowDebugLogging.Value)
             {
                 Console.WriteLine(Debug.Format() + $"[({source}) Debug]: "+ message + ANSICodeLists.ResetColor);
-                LogToBepInExFile(LogLevel.Debug, source, message);
+                LogToBepInExFile(LogLevel.Debug, "Debug", source, message);
             } else if ((level.ToLower() == "additionalinfo" || level.ToLower() == "additionalinformation") && DefineConfiguration.ShowAdditionalInformation.Value)
             {
                 Console.WriteLine(AdditionalInformation.Format() + $"[({source}) Additional Information]: "+ message + ANSICodeLists.ResetColor);
-                LogToBepInExFile(LogLevel.Message, source, message);
+                LogToBepInExFile(LogLevel.Message, "Additional Information", source, message);
             } else if (level.ToLower() == "summary" && DefineConfiguration.ShowSummary.Value)
             {
                 Console.WriteLine(SummaryInformation.Format() + $"[({source}) Summary Information]: "+ message + ANSICodeLists.ResetColor);
-                LogToBepInExFile(LogLevel.Message, source, message);
+                LogToBepInExFile(LogLevel.Message, "Summary Information", source, message);
             } else if (level.ToLower() == "verbose" && DefineConfiguration.ShowVerboseLogging.Value)
             {
                 Console.WriteLine(Verbose.Format() + $"[({source}) Verbose Logging]: "+ message + ANSICodeLists.ResetColor);
-                LogToBepInExFile(LogLevel.Message, source, message);
+                LogToBepInExFile(LogLevel.Message, "Verbose Logging", source, message);
             }
         }
 
-        private static void LogToBepInExFile(LogLevel level, string source, string message)
+        private static void LogToBepInExFile(LogLevel level, string displayLevel, string source, string message)
         {
             ManualLogSource logSource = new ManualLogSource(JSONLoader3.PluginGuid);
 
             LogEventArgs logEvent = new LogEventArgs(
-                $"[({source}) {level}]: {message}",
+                $"[({source}) {displayLevel}]: {message}",
                 level,
                 logSource
             );

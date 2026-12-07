@@ -18,16 +18,23 @@
 
     <!--NUGET Dependencies-->
     <ItemGroup>
-        <PackageReference Include="API_dev-API" Version="2.24.1" />
         <PackageReference Include="BepInEx.Analyzers" Version="1.0.8" PrivateAssets="all" />
         <PackageReference Include="BepInEx.Core" Version="5.4.21" />
-        <PackageReference Include="BepInEx.PluginInfoProps" Version="2.1.0" />
+        <PackageReference Include="Cecil.ANSI_Utils" Version="2.0.0" />
         <PackageReference Include="UnityEngine.Modules" Version="2019.4.24" IncludeAssets="compile" />
+        <PackageReference Include="Inscryption.GameLibs" Version="1.9.0-r.0" />
+
+        <PackageReference Include="API_dev-API" Version="2.24.1" Publicize="true">
+            <Private>false</Private>
+        </PackageReference>
     </ItemGroup>
 
     <!--Net Framework References-->
     <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
         <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.2" PrivateAssets="all" />
+    </ItemGroup>
+    <ItemGroup>
+      <ProjectReference Include="..\JSONLoader3\JSONLoader3.csproj" />
     </ItemGroup>
 
     <!--Cleanup Publish for our Build System-->
@@ -35,5 +42,14 @@
         <ItemGroup>
             <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Extension)' == '.dll' and '%(ResolvedFileToPublish.RelativePath)' != 'JSONLoader.dll'" />
         </ItemGroup>
+    </Target>
+    <Target Name="RemoveJSONLoaderDocumentation" AfterTargets="CopyFilesToOutputDirectory">
+        <ItemGroup>
+            <FilesToDelete Include="$(OutputPath)JSON Loader v3.xml" />
+            <FilesToDelete Include="$(OutputPath)JSON Loader v3.dll" />
+            <FilesToDelete Include="$(OutputPath)JSON Loader v3.pdb" />
+        </ItemGroup>
+
+        <Delete Files="@(FilesToDelete)" />
     </Target>
 </Project>

@@ -5,7 +5,8 @@ using DiskCardGame;
 using InscryptionAPI.Card;
 using InscryptionAPI.Guid;
 using InscryptionAPI.Localizing;
-using JSONLoader3.Peripheral.ImageHandling;
+using JSONLoader3.Subperipheral.ImageHandling;
+using JSONLoader3.Subperipheral.JSONLoaderAPI.Shared.Utils;
 using JSONLoader3.Subperipheral.JSONLoaderTranslatables;
 using Sirenix.Utilities;
 using UnityEngine;
@@ -188,6 +189,8 @@ public class CardObject
     /// <param name="displayedName"><see cref="displayedName"/></param>
     /// <param name="description"><see cref="description"/></param>
     /// <param name="metaCategories"><see cref="metaCategories"/></param>
+    /// <param name="cardComplexity"><see cref="cardComplexity"/></param>
+    /// <param name="temple"><see cref="temple"/></param>
     /// <param name="baseAttack"><see cref="baseAttack"/></param>
     /// <param name="baseHealth"><see cref="baseHealth"/></param>
     /// <param name="hideAttackAndHealth"><see cref="hideAttackAndHealth"/></param>
@@ -221,14 +224,16 @@ public class CardObject
     /// <param name="file"><see cref="file"/></param>
     /// <param name="pluginName"><see cref="pluginName"/></param>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    public CardObject(List<string> fieldsToEdit, string name, string modPrefix = "", string displayedName = "", string description = "", List<string> metaCategories = null, int baseAttack = 0, int baseHealth = 0, bool hideAttackAndHealth = false, int bloodCost = 0, int bonesCost = 0, int energyCost = 0, List<string> gemsCost = null, string specialStatIcon = "", List<string> tribes = null, List<string> traits = null, List<string> abilities = null, List<string> specialAbilities = null, string evolveIntoName = "", int evolveTurns = 1, string defaultEvolutionName = "", string tailName = "", string tailLostPortrait = "", string iceCubeName = "", bool flipPortraitForStrafe = false, bool onePerDeck = false, List<string> appearanceBehaviour = null, string texture = "", string emissionTexture = "", string altTexture = "", string altEmissionTexture = "", string pixelTexture = "", string titleGraphic = "", List<string> decals = null, Dictionary<string, string> extensionProperties = null, List<TranslatableString> translatables = null, string file = "", string pluginName = "")
+    public CardObject(List<string> fieldsToEdit, string name, string modPrefix = "", string displayedName = "", string description = "", List<string> metaCategories = null, string cardComplexity = "Vanilla", string temple = "Nature", int baseAttack = 0, int baseHealth = 1, bool hideAttackAndHealth = false, int bloodCost = 0, int bonesCost = 0, int energyCost = 0, List<string> gemsCost = null, string specialStatIcon = "", List<string> tribes = null, List<string> traits = null, List<string> abilities = null, List<string> specialAbilities = null, string evolveIntoName = "", int evolveTurns = 1, string defaultEvolutionName = "", string tailName = "", string tailLostPortrait = "", string iceCubeName = "", bool flipPortraitForStrafe = false, bool onePerDeck = false, List<string> appearanceBehaviour = null, string texture = "", string emissionTexture = "", string altTexture = "", string altEmissionTexture = "", string pixelTexture = "", string titleGraphic = "", List<string> decals = null, Dictionary<string, string> extensionProperties = null, List<TranslatableString> translatables = null, string file = "", string pluginName = "")
     {
         this.fieldsToEdit = fieldsToEdit;
-        this.name = modPrefix + "_" + name;
-        this.modPrefix = modPrefix;
+        this.name = (modPrefix.IsNullOrWhitespace() ? JSONLoader3.PluginGuid : modPrefix) + "_" + name;
+        this.modPrefix = (modPrefix.IsNullOrWhitespace() ? JSONLoader3.PluginGuid : modPrefix);
         this.displayedName = displayedName;
         this.description = description;
         this.metaCategories = metaCategories;
+        this.cardComplexity = cardComplexity;
+        this.temple = temple;
         this.baseAttack = baseAttack;
         this.baseHealth = baseHealth;
         this.hideAttackAndHealth = hideAttackAndHealth;
@@ -270,13 +275,31 @@ public class CardObject
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
     public CardInfo ConvertCardObjectToCardInfo()
     {
+        return ConvertCardObjectToCardInfo((CardInfo)null);
+    }
+    
+    /// <summary>
+    /// Converts the given CardObject into a CardInfo and adds it automatically via the API.
+    /// </summary>
+    /// <returns>A CardInfo representing the card passed in.</returns>
+    /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
+    internal CardInfo ConvertCardObjectToCardInfo(CardInfo reloadTarget)
+    {
         CardInfo info = null;
-        if (!fieldsToEdit.IsNullOrEmpty())
+
+        if (reloadTarget != null)
+            fieldsToEdit ??= new List<string>();
+        if (reloadTarget != null || !fieldsToEdit.IsNullOrEmpty())
         {
-            CardInfo infoTemp = CardManager.BaseGameCards.FirstOrDefault(x => x.name == name.Replace(modPrefix + "_", ""));
+            CardInfo infoTemp = reloadTarget ?? CardManager.BaseGameCards.FirstOrDefault(x => x.name == name.Replace((modPrefix.IsNullOrWhitespace() ? JSONLoader3.PluginGuid : modPrefix) + "_", ""));
             if (infoTemp == null)
             {
-                infoTemp = CardManager.NewCards.FirstOrDefault(x => x.name == name.Replace(modPrefix + "_", ""));
+                infoTemp = CardManager.NewCards.FirstOrDefault(x => x.name == name.Replace((modPrefix.IsNullOrWhitespace() ? JSONLoader3.PluginGuid : modPrefix) + "_", ""));
+                if (infoTemp == null)
+                {
+                    JSONLoader3.FormatLogger("Error", "CardObject", $"Failed to find the specified CardInfo associated with {name.Replace((modPrefix.IsNullOrWhitespace() ? JSONLoader3.PluginGuid : modPrefix) + "_", "")}");
+                    return null;
+                }
             }
             if (infoTemp != null)
             {
@@ -292,7 +315,7 @@ public class CardObject
                         Language language = translatable.GetLanguage(lang);
                         if (string.IsNullOrEmpty(translation) || language == Language.NUM_LANGUAGES)
                             continue;
-                        LocalizationManager.Translate(JSONLoader3.PluginGuid, name + "_displayedName", displayedName, translation, language);
+                        LocalizationManager.Translate((modPrefix.IsNullOrWhitespace() ? JSONLoader3.PluginGuid : modPrefix), name + "_displayedName", displayedName, translation, language);
                     }
                 }
         
@@ -306,7 +329,7 @@ public class CardObject
                         Language language = translatable.GetLanguage(lang);
                         if (string.IsNullOrEmpty(translation) || language == Language.NUM_LANGUAGES)
                             continue;
-                        LocalizationManager.Translate(JSONLoader3.PluginGuid, name + "_description", description, translation, language);
+                        LocalizationManager.Translate((modPrefix.IsNullOrWhitespace() ? JSONLoader3.PluginGuid : modPrefix), name + "_description", description, translation, language);
                     }
                 }
 
@@ -433,14 +456,18 @@ public class CardObject
                     }
                 }
 
-                if (fieldsToEdit.Contains("evolveIntoName"))
+                if (fieldsToEdit.Contains("evolveIntoName") || fieldsToEdit.Contains("evolveTurns"))
                 {
-                    info.evolveParams = new EvolveParams();
-                    if (!string.IsNullOrEmpty(evolveIntoName))
+                    if (info.evolveParams == null)
+                        info.evolveParams = new EvolveParams();
+                    if (fieldsToEdit.Contains("evolveIntoName"))
                     {
-                        info.evolveParams.evolution = CardManager.AllCardsCopy.Find(x => x.name == evolveIntoName);
+                        if (!string.IsNullOrEmpty(evolveIntoName))
+                        {
+                            ReferenceResolver.ResolveCardReference(evolveIntoName, card => info.evolveParams.evolution = card, context: $"Card '{info.name}' [Evolution] from the following file: {file}");
+                        }
                     }
-                    
+
                     if (fieldsToEdit.Contains("evolveTurns"))
                     {
                         info.evolveParams.turnsToEvolve = evolveTurns;
@@ -460,19 +487,23 @@ public class CardObject
                             Language language = translatable.GetLanguage(lang);
                             if (string.IsNullOrEmpty(translation) || language == Language.NUM_LANGUAGES)
                                 continue;
-                            LocalizationManager.Translate(JSONLoader3.PluginGuid, name + "_defaultEvolutionName", defaultEvolutionName, translation, language);
+                            LocalizationManager.Translate((modPrefix.IsNullOrWhitespace() ? JSONLoader3.PluginGuid : modPrefix), name + "_defaultEvolutionName", defaultEvolutionName, translation, language);
                         }
                     }
                 }
 
-                if (fieldsToEdit.Contains("tailName"))
+                if (fieldsToEdit.Contains("tailName") || fieldsToEdit.Contains("tailLostPortrait"))
                 {
-                    info.tailParams = new TailParams();
-                    if (!string.IsNullOrEmpty(tailName))
+                    if (info.tailParams == null)
+                        info.tailParams = new TailParams();
+                    if (fieldsToEdit.Contains("tailName"))
                     {
-                        info.tailParams.tail = CardManager.AllCardsCopy.Find(x => x.name == tailName);
+                        if (!string.IsNullOrEmpty(tailName))
+                        {
+                            ReferenceResolver.ResolveCardReference(tailName, card => info.tailParams.tail = card, context: $"Card '{info.name}' [Tail] from the following file: {file}");
+                        }
                     }
-                    
+
                     if (fieldsToEdit.Contains("tailLostPortrait"))
                     {
                         if (!string.IsNullOrEmpty(tailLostPortrait))
@@ -483,10 +514,11 @@ public class CardObject
 
                 if (fieldsToEdit.Contains("iceCubeName"))
                 {
-                    info.iceCubeParams = new IceCubeParams();
+                    if (info.iceCubeParams == null)
+                        info.iceCubeParams = new IceCubeParams();
                     if (!string.IsNullOrEmpty(iceCubeName))
                     {
-                        info.iceCubeParams.creatureWithin = CardManager.AllCardsCopy.Find(x => x.name == iceCubeName);
+                        ReferenceResolver.ResolveCardReference(iceCubeName, card => info.iceCubeParams.creatureWithin = card, context: $"Card '{info.name}' [Ice Cube] from the following file: {file}");
                     }
                 }
         
@@ -605,7 +637,7 @@ public class CardObject
             }
         } else
         {
-            info = CardManager.New(modPrefix, name, displayedName, baseAttack, baseHealth, description);
+            info = CardManager.New((modPrefix.IsNullOrWhitespace() ? JSONLoader3.PluginGuid : modPrefix), name, displayedName, baseAttack, baseHealth, description);
             
             info.metaCategories = new List<CardMetaCategory>();
             info.gemsCost = new List<GemType>();
@@ -625,7 +657,7 @@ public class CardObject
                 Language language = translatable.GetLanguage(lang);
                 if (string.IsNullOrEmpty(translation) || language == Language.NUM_LANGUAGES)
                     continue;
-                LocalizationManager.Translate(JSONLoader3.PluginGuid, name  + "_displayedName", displayedName, translation, language);
+                LocalizationManager.Translate((modPrefix.IsNullOrWhitespace() ? JSONLoader3.PluginGuid : modPrefix), name  + "_displayedName", displayedName, translation, language);
             }
             
             info.description = description;
@@ -636,7 +668,7 @@ public class CardObject
                 Language language = translatable.GetLanguage(lang);
                 if (string.IsNullOrEmpty(translation) || language == Language.NUM_LANGUAGES)
                     continue;
-                LocalizationManager.Translate(JSONLoader3.PluginGuid, name + "_description", description, translation, language);
+                LocalizationManager.Translate((modPrefix.IsNullOrWhitespace() ? JSONLoader3.PluginGuid : modPrefix), name + "_description", description, translation, language);
             }
     
             if (metaCategories != null)
@@ -697,7 +729,7 @@ public class CardObject
             if (!string.IsNullOrEmpty(evolveIntoName))
             {
                 info.evolveParams = new EvolveParams();
-                info.evolveParams.evolution = CardManager.AllCardsCopy.Find(x => x.name == evolveIntoName);
+                ReferenceResolver.ResolveCardReference(evolveIntoName, card => info.evolveParams.evolution = card, context: $"Card '{info.name}' [Evolution] from the following file: {file}");
                 info.evolveParams.turnsToEvolve = evolveTurns;
             }
     
@@ -712,14 +744,14 @@ public class CardObject
                     Language language = translatable.GetLanguage(lang);
                     if (string.IsNullOrEmpty(translation) || language == Language.NUM_LANGUAGES)
                         continue;
-                    LocalizationManager.Translate(JSONLoader3.PluginGuid, name + "_defaultEvolutionName", defaultEvolutionName, translation, language);
+                    LocalizationManager.Translate((modPrefix.IsNullOrWhitespace() ? JSONLoader3.PluginGuid : modPrefix), name + "_defaultEvolutionName", defaultEvolutionName, translation, language);
                 }
             }
             
             if (!string.IsNullOrEmpty(tailName))
             {
                 info.tailParams = new TailParams();
-                info.tailParams.tail = CardManager.AllCardsCopy.Find(x => x.name == tailName);
+                ReferenceResolver.ResolveCardReference(tailName, card => info.tailParams.tail = card, context: $"Card '{info.name}' [Tail] from the following file: {file}");
                 if (!string.IsNullOrEmpty(tailLostPortrait))
                     info.tailParams.tailLostPortrait = ScanImages.ParseImage(pluginName, tailLostPortrait);
             }
@@ -727,7 +759,7 @@ public class CardObject
             if (!string.IsNullOrEmpty(iceCubeName))
             {
                 info.iceCubeParams = new IceCubeParams();
-                info.iceCubeParams.creatureWithin = CardManager.AllCardsCopy.Find(x => x.name == iceCubeName);
+                ReferenceResolver.ResolveCardReference(iceCubeName, card => info.iceCubeParams.creatureWithin = card, context: $"Card '{info.name}' [Ice Cube] from the following file: {file}");
             }
             
             info.flipPortraitForStrafe = flipPortraitForStrafe;
@@ -810,6 +842,29 @@ public class CardObject
         }
 
         return info;
+    }
+    
+    /// <summary>
+    /// Converts the given CardObject into a CardInfo, moving the conversion to the <c>Return Call</c>, until the attempted modification becomes available, if necessary.
+    /// </summary>
+    /// <param name="onConverted">The callback invoked upon completion of the conversion, which will receive the resultant <see cref="CardInfo"/>.</param>
+    /// <param name="priority">The Priority if the <c>Return Call</c> if the conversion ends up needing to be one, the default -1 represents highest priority.</param>
+    public void ConvertCardObjectToCardInfo(Action<CardInfo> onConverted, int priority = -1)
+    {
+        if (fieldsToEdit.IsNullOrEmpty())
+        {
+            onConverted(ConvertCardObjectToCardInfo());
+            return;
+        }
+
+        string rawName = name.Replace((modPrefix.IsNullOrWhitespace() ? JSONLoader3.PluginGuid : modPrefix) + "_", "");
+        ReferenceResolver.ResolveReference<CardInfo>(() =>
+        {
+            CardInfo info = CardManager.BaseGameCards.FirstOrDefault(x => x.name == rawName);
+            if (info == null)
+                info = CardManager.NewCards.FirstOrDefault(x => x.name == rawName);
+            return info;
+        }, reference => { onConverted(ConvertCardObjectToCardInfo()); }, priority, () => $"Card '{name}' [Modification Target]: Failed to resolve CardInfo associated with '{rawName}'.");
     }
     
     /// <summary>

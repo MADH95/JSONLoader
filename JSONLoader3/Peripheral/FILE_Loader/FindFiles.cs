@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using JSONLoader3.Subperipheral.JSONLoaderConfiguration;
+using JSONLoader3.Subperipheral.JSONLoaderAPI.Shared.Utils;
 
 namespace JSONLoader3.Peripheral.FILE_Loader;
 
@@ -139,6 +140,16 @@ public class FindFiles
             JSONLoader3.FormatLogger("Error", "FindFiles", "Not sure how this is even running right now, but this error is because JSONLoader was not found within the BepInEx path.");
             JSONLoader3.FormatLogger("AdditionalInformation", "FindFiles", "This error occurs primarily when this Plugin was not placed under the Plugins Folder, or if the Plugins folder could not be found. We expect Lowercase for the Path.");
         }
+        
+        JSONLoader3.FormatLogger("Info", "FindFiles", "Now Discovering JSON Files registered through the JSONLoader API.");
+
+        foreach (KeyValuePair<string, string> cachedFile in Cacher.GetCachedJSONFiles())
+        {
+            if (!File.Exists(cachedFile.Key))
+                continue;
+
+            HandleJSONFile(cachedFile.Key, cachedFile.Value, true);
+        }
     }
 
     /// <summary>
@@ -146,8 +157,9 @@ public class FindFiles
     /// </summary>
     /// <param name="JSONFile">The exact path to a JSONLoader file.</param>
     /// <param name="plugin">The Full Path to the Plugin.</param>
+    /// <param name="fromCacheRegistry">Determines whether the JSON Originates from a Cache Registry.</param>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    internal static void HandleJSONFile(string JSONFile, string plugin)
+    internal static void HandleJSONFile(string JSONFile, string plugin, bool fromCacheRegistry = false)
     {
         if (!JSONFile.EndsWith(".jldr", StringComparison.OrdinalIgnoreCase) && !JSONFile.EndsWith(".jldr2", StringComparison.OrdinalIgnoreCase) && !JSONFile.EndsWith(".jldr3", StringComparison.OrdinalIgnoreCase))
         {
@@ -155,6 +167,21 @@ public class FindFiles
         }
 
         if (JSONFile.EndsWith("_example.jldr", StringComparison.OrdinalIgnoreCase) || JSONFile.EndsWith("_example.jldr2", StringComparison.OrdinalIgnoreCase) || JSONFile.EndsWith("_example.jldr3", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+        
+        JSONFile = Path.GetFullPath(JSONFile);
+
+        if (Cacher.TryGetPluginOrigin(JSONFile, out string pluginOrigin))
+        {
+            if (!fromCacheRegistry)
+                return;
+
+            plugin = pluginOrigin;
+        }
+        
+        if (LoadFiles.JLDRFiles.Contains((plugin, JSONFile)) || LoadFiles.JLDR2Files.Contains((plugin, JSONFile)) || LoadFiles.JLDR3Files.Contains((plugin, JSONFile)))
         {
             return;
         }

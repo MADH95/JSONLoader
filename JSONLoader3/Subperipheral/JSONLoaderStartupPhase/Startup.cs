@@ -17,12 +17,12 @@ public static class AddJSONLoaderStartupPhase
     /// <summary>
     /// An action that ensures X Method is actually called by our Phase.
     /// </summary>
-    public static Action OnStartupPhaseExecuted { get; set; }
+    internal static Action OnStartupPhaseExecuted { get; set; }
 
     /// <summary>
     /// Installs our Phase into the PlayerLoopSystem.
     /// </summary>
-    public static void Install()
+    internal static void Install()
     {
         try
         {

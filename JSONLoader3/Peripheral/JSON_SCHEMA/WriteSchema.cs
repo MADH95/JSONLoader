@@ -28,7 +28,7 @@ public class WriteSchema
     /// </summary>
     /// <param name="LoaderName">The Loaders Identifier, this is used in the Schema and File Name.</param>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    public static void CreateSchemaDirectors(string LoaderName)
+    public static void CreateSchemaDirectories(string LoaderName)
     {
         if (!Directory.Exists(SchemaFolder))
         {
@@ -916,7 +916,7 @@ public class WriteSchema
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
     public static void WriteJSONSchema<Class>(string LoaderName)
     {
-        CreateSchemaDirectors(LoaderName);
+        CreateSchemaDirectories(LoaderName);
         StreamWriter WritingWriter = CreateAndOpenSchema<Class>(LoaderName);
         
         // Initiate the Schema

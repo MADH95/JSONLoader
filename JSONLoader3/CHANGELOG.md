@@ -3,13 +3,174 @@
 <details open>
 <summary>JSONLoader 3.0.0 Changelog</summary>
 
+## 3.0.0-Nightly-0.2.0
+This one is a large update, thus we are breaking this up into subsections for an easier read of the changes. More documentation related to these will be found on our wiki. This also changes a lot about how things are loaded and handled internally. It also reinstates the `OLD API` if you can't tell by the changed `3.0.0-Nightly-0.1.3` changelog regarding it.
+
+### General Bugfixes
+The following is a collection of Bug Fixes implemented in this update.
+
+* Fixed Documentation related to Health in `Card.cs` of `JSONLoaderV2`.
+* Update Regex for Card Names to allow for `.`'s to be used, namely to allow for referencing card's using a GUID as their prefix.
+* Added `guid` as a alternative name for `modPrefix`, to allow for your mod to share the same identifier across all types, the inverse is also applies for types that wouldn't otherwise have `modPrefix`.
+* Implement `modPrefix` as a field to `JSONLoaderV1`'s Card type, this is an optional field, we have always fell back onto the plugin's `GUID`, now you can instead use your own.
+* Updated `modPrefix` and `name` across all card types to use the following `(modPrefix.IsNullOrWhitespace() ? JSONLoader3.PluginGuid : modPrefix)`, which allows us to make the `modPrefix` the `guid` of the plugin meaning our `Loader`'s own `GUID` if it is not present.
+* Update the `List` addition under `Utils` classes to handle duplicate cases, instead of adding a new item for each run of `Parse` we now replace or update it rather than just blindly adding a new copy every time.
+* Fixed an issue with `DeckUtils` where it used the wrong `PropertyValue`, `PropertyName` and `PropertyDepth` for translations.
+* Fixed references in Logging within `DeckUtils` to refer to the correct variable.
+* Not a bug but changed `Verbose Logging` to use `Overlined` as its style, that was it doesn't strobe the user during load, as loading got significantly faster. It used to be set to `Highlight`.
+* Updated `LogToBepInExFile` to use a `Display Name`  to allow for better identification of log levels within the `Log File`.
+* Allow `_decks` to be used as an extension for Start Decks.
+* Add Logging for `Types` in which used to be supported, but currently are not implemented with a note that we will be reimplementing them on priority.
+* Fixed a ton of issues with the `LintingTools`, and `ScanImages` systems.
+* Change Load Order to `Numerical` to allow for ordered API Updates, namely during File Finding.
+* Internalized the `Startup.cs` system.
+* Updated `GetAllLanguageCodesUtil` to refetch the `TranslationCodes` on each call, for the case a new `Language` was implemented that wasn't cached when it was initially defined.
+
+### Architectural Changes
+
+#### Post Loading
+We now offer a Post Loading system. This is the hook where our new `API` calls will be deferred to if they are not immediate. Why? Well, one of the benefits of doing so allows us to resolve `Circular Dependencies` we would not be able to have done otherwise. It also fixes issues with a `Item` referencing something that does not exist yet, by returning to them at a later point via a `Return Call`. You can reference this via the `JSONLoader3.Subperipheral.PostLoadUtils` namespace.
+
+#### Reloading
+This was something in which `Stable` had previously offered, however we upgraded it. Via the new `API` you can now reload individual items. You can also reload in any act of the game now as well. There is also the usual hotkey `CTRL+SHIFT+R` for triggering reloads, however it now reloads `EVERYTHING`, this also allows for fixing bugs on the fly that you noticed during load without needing to reload the game. You can reference this via the `JSONLoader3.Subperipheral.ReloadUtils` namespace. A `Reload` can also be preformed without reloading the current `Scene`.
+
+#### Hotkeys
+We now have a new system integrated for `Hotkeys`, this also allows us to have a consistent database of `Keybinds` and `Keys`, which have plain names, and alternate keys bundled into the main key. For example `Left` and `Right` Shift are treated as the same key. You can reference this via the `JSONLoader3.Subperipheral.Hotkeys` namespace.
+
+#### API
+We now offer a full-fledged API integrated into JSONLoader. We used to have a minimal one, but our new one takes a bunch more flesh for your convenience. 
+
+The namespace: `JSONLoader3.Subperipheral.JSONLoaderAPI.Shared` has some common Utilities you can use surrounding your API Calls. For example our `Cacher`, `JSONPrettify`, `ReferenceResolver`, and `ReloadableFieldResolver` under `Shared.Utils`,
+
+Under `Shared.Operations` we offer some useful functionality, the first `CallOperationMaker` which creates a Call operation from the passed in Information to streamline the process of making one. There is also `OperationHandleMaker` which creates a handle with a lot of our Functionality Genericized. Note if you plan to add a Custom Type to JSONLoader's system you will need to update the Dictionaries found in `TypeToInfo`, `InfoRegister`, and `InfoFetch` which is something we don't yet allow, but will likely come sometime soon, that way you don't need to home rule a custom JSON Loading system for your mod.
+
+The relevant API for you, the consumer would be under `JSONLoader3.Subperipheral.JSONLoaderAPI.JSONLoaderV1Support` and `JSONLoader3.Subperipheral.JSONLoaderAPI.JSONLoaderV2Support`. Under these we offer some Public functions for ease of convenience. Namely, the following:
+1. `CardAPIV1`
+   1. `AddCard`, this takes your `JSON` and adds the `Card` from it into a deferred operation to load the file after caching it to one. The return is a boolean determining whether the operation was successful or not.
+   2. `ModifyCard`, currently this works similarly to `AddCard`, but in future we will likely have it automatically construct and add the `fieldsToEdit` to the passed `JSON`, from a second set of params.
+   3. `ParseCard` this one does the operation of `ADD` followed by `FETCH`, however with `Parse` we immediately add it to the game upon call and utilize the `PARSE` operator to signify such, rather than having it deferred to later, that way we can hopefully get you back the Info from the `Parse` upon call. E.G. It allows you the consumer to immediately add a `Card` to the game and get its `CardInfo` back.
+   4. `ValidateCard` this allows you to simply pass a `JSON` string in and in return see whether or not the `JSON` itself was valid, without it being added to the game itself.
+   5. `FetchCard` this allows you to simply fetch the given `Card` from the Loader's database.
+   6. `ContainsCard` this allows you to check if the given `Card` has been added to the database.
+   7. `RemoveCard` this allows you to remove a Card from the game during the current session, the card you removed will be readded upon full reload as the card, be it already a file, or an `API Call` that through our system will be persisted through file cache. Removal is temporary, not permanent.
+   8. `ReloadCard` this allows you to directly reload the requested `Card` individually.
+2. `CardAPIV2`
+   1. `AddCard`, this takes your `JSON` and adds the `Card` from it into a deferred operation to load the file after caching it to one. The return is a boolean determining whether the operation was successful or not.
+   2. `ModifyCard`, currently this works similarly to `AddCard`, but in future we will likely have it automatically construct and add the `fieldsToEdit` to the passed `JSON`, from a second set of params.
+   3. `ParseCard` this one does the operation of `ADD` followed by `FETCH`, however with `Parse` we immediately add it to the game upon call and utilize the `PARSE` operator to signify such, rather than having it deferred to later, that way we can hopefully get you back the Info from the `Parse` upon call. E.G. It allows you the consumer to immediately add a `Card` to the game and get its `CardInfo` back.
+   4. `ValidateCard` this allows you to simply pass a `JSON` string in and in return see whether or not the `JSON` itself was valid, without it being added to the game itself.
+   5. `FetchCard` this allows you to simply fetch the given `Card` from the Loader's database.
+   6. `ContainsCard` this allows you to check if the given `Card` has been added to the database.
+   7. `RemoveCard` this allows you to remove a Card from the game during the current session, the card you removed will be readded upon full reload as the card, be it already a file, or an `API Call` that through our system will be persisted through file cache. `Removal` is temporary, not permanent, if you want permanent `Removal`, you would need to also delete the `JSON` associated with your `Removal` prior to someone `Reloading`.
+   8. `ReloadCard` this allows you to directly reload the requested `Card` individually.
+3. `StarterDeckAPI`
+   1. `AddDecks`, this takes your `JSON` and adds the `Decks` from it into a deferred operation to load the file after caching it to one. The return is a boolean determining whether the operation was successful or not.
+   2. `ModifyDecks`, currently this works similarly to `AddDecks`, but in future we will likely have it automatically construct and add the `fieldsToEdit` to the passed `JSON`, from a second set of params.
+   3. `ParseDecks` this one does the operation of `ADD` followed by `FETCH`, however with `Parse` we immediately add it to the game upon call and utilize the `PARSE` operator to signify such, rather than having it deferred to later, that way we can hopefully get you back the Info from the `Parse` upon call. E.G. It allows you the consumer to immediately add a `Deck` to the game and get its `List<StarterDeckInfo>` back.
+   4. `ValidateDecks` this allows you to simply pass a `JSON` string in and in return see whether or not the `JSON` itself was valid, without it being added to the game itself.
+   5. `FetchDeck` this allows you to simply fetch the given `Deck` from the Loader's database.
+   6. `ContainsDeck` this allows you to check if the given `Deck` has been added to the database.
+   7. `ReloadDeck` this allows you to directly reload the requested `Deck` individually.
+4. `TribeAPI`
+   1. `AddTribes`, this takes your `JSON` and adds the `Tribes` from it into a deferred operation to load the file after caching it to one. The return is a boolean determining whether the operation was successful or not.
+   2. `ModifyTribes`, currently this works similarly to `AddTribes`, but in future we will likely have it automatically construct and add the `fieldsToEdit` to the passed `JSON`, from a second set of params.
+   3. `ParseTribes` this one does the operation of `ADD` followed by `FETCH`, however with `Parse` we immediately add it to the game upon call and utilize the `PARSE` operator to signify such, rather than having it deferred to later, that way we can hopefully get you back the Info from the `Parse` upon call. E.G. It allows you the consumer to immediately add a `Tribe` to the game and get its `List<TribeInfo>` back.
+   4. `ValidateTribes` this allows you to simply pass a `JSON` string in and in return see whether or not the `JSON` itself was valid, without it being added to the game itself.
+   5. `FetchTribe` this allows you to simply fetch the given `Tribe` from the Loader's database.
+   6. `ContainsTribe` this allows you to check if the given `Tribe` has been added to the database.
+   7. `ReloadTribe` this allows you to directly reload the requested `Tribe` individually.
+
+#### Operations
+We now offer a `Operation` based system in which the `API` uses to do its job in a standardized way. 
+
+##### `CallOperation`
+A `CallOperation` consists of:
+* An `Operation`,
+* An `OperationType`,
+* An `OperationInfo`,
+* A `Priority`,
+* A `Condition`,
+* A `Diagnostic`,
+* and a Property that determines whether or not the `Condition` can be executed.
+
+An `Operation` can be any of the following:
+* `ADD`
+* `REMOVE`
+* `PARSE`
+* `FETCH`
+* `CONTAINS`
+* `MODIFY`
+* `RELOAD`
+* `VALIDATE`
+
+Along with these two we offer two forms of a Result which persist of:
+* `IOperationResult`:
+  * `Success`
+  * `Result` as a Object
+* `OperationResult<T>`:
+  * `Success`
+  * `Result` as a Type of `T`
+
+___
+
+Along with the `CallOperation` the namespace also offers a `OperationExecutor`, `OperationStorage`, and a `OperationManager`, each of which are found alongside the `PostLoadHandler`.
+
+#### Images
+We now offer a Image Handling system in which is modular in usage. This comes with 3 classes under: `JSONLoader3.Peripheral.ImageHandling` being:
+* `Image` an `Object` representing the Image with `Helpers` related to `Loading` it, getting its `Sprite`, and getting its `Texture`.
+* `Corkboard`, this is our bank of all Loaded `Images`, this allows us to keep previously used `images` persistent across loads, note it doesn't account for 2 `Images` being identical, its main purpose is ensuring there is 1 instance of the `Image` unless that `Image` was itself modified. We also retain previous versions of a `Modified Image` allowing reverted `Images` to reuse their Original `Object`, note it needs to be the exact Original `Image`, not a revert via resaving.
+* `ScanImages` was a system we already used, but now its upgraded through the hooks into the `Corkboard` and `Image` systems. In this process we also improved a ton of its logic and error handling.
+
+### Old API Compatibility
+We additionally restored the ability to utilize `JSONLoader`'s Old API, note it doesn't pertain of the original `Configil` based API yet, as we don't yet support `Configils`. However, this restored the following `Functions` by using our aforementioned `Operation` based system:
+* `AddCard`
+* `AddCards`
+* `ParseCard`
+* `ParseCards`
+* `RemoveCard`
+* `RemoveCards`
+
+This works because of a Property seen below:
+```c#
+[MethodImpl(MethodImplOptions.NoInlining)]
+```
+
+This property allows us to get a copy of the `Calling Assembly`, that way we can track relavent information to track a `API Call` back to its `Originating Plugin` and by extension sort the `Cache` to be based upon that `Plugin`.
+
+### New Type: Tribes
+Well not new, it was previously supported by `Stable` but we now support `Tribes` under `Nightly`. This new functionality is the same as how `Stable` handled them, but may be expanded with a `DisplayName` and a `Description` field when the `API` update drops.
+
+Note in present Modification cannot handle `Vanilla Tribes`, this is due to limitations with the `API`, in which `JSONLoader` is built atop of.
+
+### Other Changes
+We also improved the `LintingTools` massively, which now allows it to handle things such as `Minified JSON` instead of tripping over its own coords when it encounters one. Note `PrettifiedJSON` is still heavily preferred as the `LintingTools` were built around `PrettifiedJSON`, through this process we also enabled the `LintingTools` to be capable of handling Escaped Characters that otherwise would mess up the `Linter`. We also updated `Integer Validation` to be `RegEx` based that way we ensure the Integer is a valid `Integer` based on `JSON`'s normal `schema` handling.
+
+### Testing
+Alongside the development process of this update, we added in a `Testing Class` to the `Shell`. This `Testing Class` is configurable via the `Nightly` Config. This allows us to ensure that our Loader is working correctly and up to our expectations.
+
+Through it, we can catch a ton of bugs easily that could occur from something being changed at random. The `Tester` currently includes 68 `Tests` during `Nightly`'s Startup, and another 17 `Tests` related to Reloading `Nightly`. The amount of Test's will increase as `Nightly` grows and matures. 
+
+Within this Update we have verified that all `Tests` were successful, it also helped us to catch some bugs, such as `Duplicate Handling`, and `Starter Deck` related `Modifications`.
+
+These Tests were targeted at the following sectors:
+* The Operability between the `OLD` and `New` API's, namely to see how well they work with each other.
+* The `Operation`'s related to Supported `Types` of our `Loader`.
+* The Resolution of `Circular Dependencies` between `Cards`
+* The retention of `Call` Order.
+* The Handling related to `Starter Decks`, and `Tribes` within individualized `JSONs`.
+* The reutilization of Previously Registered `Images` through the new `Corkboard`
+* The rediscovery of `Cached` `API`-Generated `JSON`'s during `Reloads`.
+* The prevention of duplicate Info Entries within our Underlying `Lists`.
+* The Synchronization of `Starter Decks` within the underlying `API` our `Loader` is built upon.
+* The retention of previously Registered `TribeInfo` during `Reloads`.
+
 ## 3.0.0-Nightly-0.1.7
 * Add Logging related to `ScanImages` related bugs.
 * Add Logging for when a image does not load correctly.
 * Fix Log Levels called in `FindFiles` to use `AdditionalInformation` instead of `ExtendedInformation`.
 * Fix a Bug with the `TranslatableString` Title under `DeckUtils`.
-* Fix a Bug with the `texture` field when editing a card under the `JLDR2` core.
-* Fix a Bug with the `fieldsToEdit` enums under the `JLDR` core.
+* Fix a Bug with the `texture` field when editing a card under the `JSONLoaderV2` core.
+* Fix a Bug with the `fieldsToEdit` enums under the `JSONLoaderV1` core.
 * Fix a Bug with the `WriteSchema`'s `HandleAnyOf` to `.ToLower()` the type that is checked after being written as apart of the `AnyOf`.
 * Enforce Fallback behaviour across `ScanImages`, and log when an image failed to load via `Texture2D.LoadImage()`, from any of the three paths.
 * Did some Stylelinting, and updated the Changelog for version `2.7.0`.
@@ -46,7 +207,7 @@
   * Note does not currently support Alternatives for Non-Required fields.
 
 ## 3.0.0-Nightly-0.1.3
-* Note: We cannot implement the OLD JSONLoader API into our design, namely because it lacks the fields neccissary for us to do so, thus the old endpoints won't exist. THIS DOES NOT AFFECT FILE LOADING, THIS API IS EXPLICITLY USED IN THE C# WORLD OF THINGS, IF A MOD LOADS THEIR CARDS THIS WAY CONTACT THEM TO UPDATE TO THE NEW ENDPOINTS.
+* ~~Note: We cannot implement the OLD JSONLoader API into our design, namely because it lacks the fields neccissary for us to do so, thus the old endpoints won't exist. THIS DOES NOT AFFECT FILE LOADING, THIS API IS EXPLICITLY USED IN THE C# WORLD OF THINGS, IF A MOD LOADS THEIR CARDS THIS WAY CONTACT THEM TO UPDATE TO THE NEW ENDPOINTS.~~ The New API system reimplements hooks to allow us to use the Old Information, it was added in `v3.0.0-Nightly-0.2.0`.
 * Implemented JLDR2 Starter Deck Support.
 * Updated `FindFiles()` to recursively scan the plugins folder in the case the configured path's aren't found successfully in the Plugin's folder.
 * Updated the Wiki links in the README to the correct Wiki for Nightly.

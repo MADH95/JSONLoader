@@ -12,7 +12,7 @@ public class GetAllLanguageCodesUtil
     /// <summary>
     /// A list of all Translation Codes, excluding <c>en</c>.
     /// </summary>
-    public static List<string> TranslationCodes = GetAllLanguageCodes();
+    public static List<string> TranslationCodes => GetAllLanguageCodes();
     
     /// <summary>
     /// Gets All The Language Codes provided in <see cref="LocalizationManager.AllLanguages"/>

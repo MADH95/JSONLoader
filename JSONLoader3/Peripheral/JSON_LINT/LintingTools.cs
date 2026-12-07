@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using JSONLoader3.Peripheral.JSON_SCHEMA;
+using JSONLoader3.Subperipheral.JSONLoaderAPI.Shared;
 using JSONLoader3.Subperipheral.JSONLoaderConfiguration;
 using Sirenix.Utilities;
 using UnityEngine.UIElements;
@@ -28,22 +29,38 @@ public class LintingTools
     {
         List<string> JSONFile = LoadInJSONItem(file);
 
-        foreach (string line in JSONFile)
-        {
-            int currentLine = JSONFile.IndexOf(line);
+        char previousCharacter = '\0';
+        int previousLine = -1;
 
-            if (currentLine != JSONFile.Count - 1)
-                if ((JSONFile[currentLine + 1].Trim().StartsWith("}") || JSONFile[currentLine + 1].Trim().EndsWith("}")) && JSONFile[currentLine].EndsWith(","))
+        for (int i = 0; i < JSONFile.Count; i++)
+        {
+            foreach (char character in GetStructuralCharacters(JSONFile[i]))
+            {
+                if (char.IsWhiteSpace(character))
+                    continue;
+
+                if (previousCharacter == ',' && (character == '}' || character == ']'))
                 {
-                    JSONLoader3.FormatLogger("ERROR", "LintingTools", "Trailing Comma Detected on the Last Line of the JSON.");
+                    JSONLoader3.FormatLogger("ERROR", "LintingTools", "Trailing Comma Detected in the JSON.");
                     JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "This error occurs when the last Key in the JSON has a comma at the end prior to closing a brace.");
-                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"To fix it just remove the comma at the end of line {currentLine}.");
+                    JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"To fix it just remove the comma at the end of line {previousLine+1}.");
                     JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
+                    return (DisectedJSON(JSONFile), false);
                 }
+
+                previousCharacter = character;
+                previousLine = i;
+            }
         }
 
         List<(int depth, string propertyName, string propertyValue)> JSONProperties = DisectedJSON(JSONFile);
-        List<(int depth, string propertyName, string propertyValue)> JSONSchemaProeprties = DisectedJSON(JSONSchema);
+        List<(int depth, string propertyName, string propertyValue)> validationProperties = GetCompleteObjectProperties(string.Join("\n", JSONFile), 1);
+        if (validationProperties == null)
+        {
+            JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Could not extract the JSON Object in {file}.");
+
+            return (JSONProperties, false);
+        }
 
         List<string> requiredFields = GetRequiredFromSchema(JSONSchema);
         List<List<string>> allOf = GetAllOf(JSONSchema);
@@ -73,13 +90,12 @@ public class LintingTools
         }
 
 
-        foreach ((int depth, string propertyName, string propertyValue) prop in JSONProperties.Where(x => x.depth == 1))
+        foreach ((int depth, string propertyName, string propertyValue) prop in validationProperties)
         {
-            string path = GetTraversalPath(JSONSchemaProeprties, prop, 2);
-            if (path == string.Empty)
+            List<string> PropertySchema = GetDeclaredPropertySchema(JSONSchema, prop.propertyName);
+            if (PropertySchema.Count == 0)
             {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Something went wrong while doing PathTraversal for {prop.propertyName} the following should help identify what you did wrong.");
-                if (GetTraversalPath(JSONSchemaProeprties, (prop.depth, prop.propertyName.ToCamelCase(), prop.propertyValue), 2) != string.Empty)
+                if (GetDeclaredPropertySchema(JSONSchema, prop.propertyName.ToCamelCase()).Count > 0)
                 {
                     JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The casing of {prop.propertyName} within {Path.GetFileNameWithoutExtension(file)} is not correct, it should be in camelCase.");
                     JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", "Basically the Property needs to follow the correct convention which is first word in Lowercase, and the rest of the words first letters Capitalized.");
@@ -90,7 +106,16 @@ public class LintingTools
                 }
                 else
                 {
-                    if (!AllowExtraFieldsCheck(JSONSchema))
+                    List<string> additionalPropertiesSchema = GetAdditionalPropertiesSchema(JSONSchema);
+
+                    if (additionalPropertiesSchema.Count > 0)
+                    {
+                        if (!ValidatePropertyAgainstSchema(prop.propertyName, prop.propertyValue, additionalPropertiesSchema, file, Path.GetFullPath(LoadSchema.SchemaFolder + Path.DirectorySeparatorChar + LoaderName + Path.DirectorySeparatorChar + $"{LoaderName}_{typeof(Class).Name}_Schema.json")))
+                        {
+                            return (JSONProperties, false);
+                        }
+                    }
+                    else if (!AllowExtraFieldsCheck(JSONSchema))
                     {
                         JSONLoader3.FormatLogger("ERROR", "LintingTools", $"The Property of {prop.propertyName} is not apart of the JSON Schema, please remove it from the JSON entitled {Path.GetFileNameWithoutExtension(file)}.");
                         JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"If you want to stop seeing these when you make your jsons, just cross check the JSON against the Schema saving it.");
@@ -141,10 +166,8 @@ public class LintingTools
                 }
             }
 
-            if (path != string.Empty)
+            if (PropertySchema.Count > 0)
             {
-                List<string> PropertySchema = GetJSONSchemaProperty(path, JSONSchema);
-
                 if (!ValidatePropertyAgainstSchema(prop.propertyName, prop.propertyValue, PropertySchema, file, Path.GetFullPath(LoadSchema.SchemaFolder + Path.DirectorySeparatorChar + LoaderName + Path.DirectorySeparatorChar + $"{LoaderName}_{typeof(Class).Name}_Schema.json")))
                 {
                     return (JSONProperties, false);
@@ -165,30 +188,20 @@ public class LintingTools
 
         foreach (List<string> oneOf in allOf)
         {
-            bool foundOne = false;
+            int foundFields = oneOf.Count(field => requiredAllOfFieldTicks.Any(x => x.field == field && x.checkedField));
 
-            foreach (string field in oneOf)
+            if (foundFields != 1)
             {
-                if (requiredAllOfFieldTicks.Any(x => x.field == field && x.checkedField))
-                {
-                    foundOne = true;
-                    break;
-                }
-            }
-
-            if (!foundOne)
-            {
-                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Missing one of the required fields: {string.Join(", ", oneOf)} within {Path.GetFileNameWithoutExtension(file)}.");
-                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"At least one of the following fields must be present: {string.Join(", ", oneOf)}.");
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Exactly one of the required fields must be present: {string.Join(", ", oneOf)} within {Path.GetFileNameWithoutExtension(file)}.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Found {foundFields} matching alternatives, but exactly one is required.");
                 JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
-
                 return (JSONProperties, false);
             }
         }
         
         foreach (List<string> alternatives in alternativeNot)
         {
-            List<string> foundFields = JSONProperties.Where(x => alternatives.Contains(x.propertyName)).Select(x => x.propertyName).Distinct().ToList();
+            List<string> foundFields = validationProperties.Where(x => x.depth == 1 && alternatives.Contains(x.propertyName)).Select(x => x.propertyName).Distinct().ToList();
 
             if (foundFields.Count > 1)
             {
@@ -200,42 +213,7 @@ public class LintingTools
             }
         }
 
-        return (JSONProperties, true);
-    }
-
-    /// <summary>
-    /// A function to get a Path for Traversal in <see cref="GetJSONSchemaProperty"/>.
-    /// </summary>
-    /// <param name="JSONSchemaProperties">The List (of a int resembling JSON depth, a string resembling the field Name, a string resembling the string Value) resembling the JSON Schema.</param>
-    /// <param name="JSON">List (of a int resembling JSON depth, a string resembling the field Name, a string resembling the string Value) resembling the JSON.</param>
-    /// <param name="spelunkingDepth">The Multiplier to the Schema Level.</param>
-    /// <returns>A string resembling a Schema Based Traversal Path</returns>
-    /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    private static string GetTraversalPath(List<(int depth, string propertyName, string propertyValue)> JSONSchemaProperties, (int depth, string propertyName, string propertyValue) JSON, int spelunkingDepth)
-    {
-        List<string> traversalPath = new List<string>();
-
-        int schemaIndex = JSONSchemaProperties.FindIndex(x => x.propertyName == JSON.propertyName && x.depth == JSON.depth * spelunkingDepth);
-
-        if (schemaIndex == -1)
-        {
-            return string.Empty;
-        }
-
-        traversalPath.Add(JSONSchemaProperties[schemaIndex].propertyName);
-
-        int currentDepth = JSONSchemaProperties[schemaIndex].depth;
-
-        for (int i = schemaIndex - 1; i >= 0; i--)
-        {
-            if (JSONSchemaProperties[i].depth < currentDepth)
-            {
-                traversalPath.Insert(0, JSONSchemaProperties[i].propertyName);
-                currentDepth = JSONSchemaProperties[i].depth;
-            }
-        }
-
-        return string.Join("/", traversalPath);
+        return (validationProperties, true);
     }
 
     /// <summary>
@@ -254,25 +232,32 @@ public class LintingTools
         {
             int priorDepth = currentDepth;
 
-            foreach (char character in line.Trim())
+            foreach (char character in GetStructuralCharacters(line))
             {
                 if (character == '{' || character == '[')
-                {
                     currentDepth++;
-                }
                 else if (character == '}' || character == ']')
-                {
                     currentDepth--;
-                }
             }
 
-            if (!line.Trim().StartsWith("{") && !line.Trim().StartsWith("}") && !line.Trim().StartsWith("[") && !line.Trim().StartsWith("]") && line.Trim().Contains(":"))
+            string trimmedLine = line.Trim();
+            Match propertyMatch = GetPropertyMatch(trimmedLine);
+
+            if (propertyMatch.Success)
             {
-                JSONProperty.Add((priorDepth, line.Trim().Substring(0, line.Trim().IndexOf(":")).Trim().Trim('"'), line.Trim().Substring(line.Trim().IndexOf(":") + 1).Trim().TrimEnd(',')));
+                JSONProperty.Add((priorDepth, propertyMatch.Groups[1].Value, trimmedLine.Substring(propertyMatch.Length).Trim().TrimEnd(',')));
             }
         }
 
         return JSONProperty;
+    }
+    
+    private static Match GetPropertyMatch(string line)
+    {
+        return Regex.Match(
+            line.Trim(),
+            "^\"((?:\\\\.|[^\"\\\\])*)\"\\s*:"
+        );
     }
 
 
@@ -284,44 +269,7 @@ public class LintingTools
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
     private static List<string> LoadInJSONItem(string file)
     {
-        FileStream ReadingStream = File.OpenRead(file);
-        StreamReader Reader = new StreamReader(ReadingStream);
-
-        List<string> toReturn = new List<string>();
-        while (Reader.Peek() >= 0)
-        {
-            string line = Reader.ReadLine();
-            toReturn.Add(line);
-        }
-
-        Reader.Dispose();
-
-        return toReturn;
-    }
-
-    /// <summary>
-    /// Gets a JSON Schema Property List from a Traversal List and the JSON Schema.
-    /// </summary>
-    /// <param name="propertyPath">The Traversal Path from <see cref="GetTraversalPath"/>.</param>
-    /// <param name="JSONSchema">A List of String representing the JSON Schema.</param>
-    /// <returns>A List of String representing all of the JSON Lines relevant to the given Property.</returns>
-    /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    private static List<string> GetJSONSchemaProperty(string propertyPath, List<string> JSONSchema)
-    {
-        List<string> path = propertyPath.Split('/').Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
-
-        List<string> currentPeice = JSONSchema;
-        foreach (string pathItem in path)
-        {
-            currentPeice = DigThroughSchemaFindRelevant(pathItem, currentPeice);
-
-            if (currentPeice.Count == 0)
-            {
-                break;
-            }
-        }
-
-        return currentPeice;
+        return File.ReadAllLines(file).ToList();
     }
 
     /// <summary>
@@ -334,57 +282,15 @@ public class LintingTools
     {
         List<string> toRequire = new List<string>();
 
-        int start = -1;
-        int end = -1;
-        int oneOfDepth = -1;
-        int allOfDepth = -1;
-        int currentDepth = 0;
+        int requiredIndex = GetSchemaPropertyIndex(
+            JSONSchema, "required"
+        );
 
-        for (int i = 0; i < JSONSchema.Count; i++)
-        {
-            string line = JSONSchema[i].Trim();
-
-            // Check for Required before entering any new section on this line.
-            if (line.StartsWith("\"required\": [") && allOfDepth == -1 && oneOfDepth == -1)
-            {
-                start = i + 1;
-                break;
-            }
-
-            if (line.StartsWith("\"allOf\": ["))
-            {
-                allOfDepth = currentDepth;
-            }
-            else if (line.StartsWith("\"oneOf\": ["))
-            {
-                oneOfDepth = currentDepth;
-            }
-
-            foreach (char character in line)
-            {
-                if (character == '{' || character == '[')
-                {
-                    currentDepth++;
-                }
-                else if (character == '}' || character == ']')
-                {
-                    currentDepth--;
-                }
-            }
-
-            if (allOfDepth != -1 && currentDepth <= allOfDepth)
-            {
-                allOfDepth = -1;
-            }
-
-            if (oneOfDepth != -1 && currentDepth <= oneOfDepth)
-            {
-                oneOfDepth = -1;
-            }
-        }
-
-        if (start == -1)
+        if (requiredIndex == -1)
             return toRequire;
+
+        int start = requiredIndex + 1;
+        int end = -1;
 
         for (int i = start; i < JSONSchema.Count; i++)
         {
@@ -410,6 +316,44 @@ public class LintingTools
 
         return toRequire;
     }
+    
+    private static int GetSchemaPropertyIndex(List<string> JSONSchema, string propertyName)
+    {
+        int currentDepth = 0;
+
+        for (int i = 0; i < JSONSchema.Count; i++)
+        {
+            string line = JSONSchema[i];
+            Match match = GetPropertyMatch(line);
+
+            if (currentDepth == 1 && match.Success && match.Groups[1].Value == propertyName)
+            {
+                return i;
+            }
+
+            foreach (char character in GetStructuralCharacters(line))
+            {
+                if (character == '{' || character == '[')
+                    currentDepth++;
+                else if (character == '}' || character == ']')
+                    currentDepth--;
+            }
+        }
+
+        return -1;
+    }
+    
+    private static string GetSchemaPropertyValue(List<string> JSONSchema, string propertyName)
+    {
+        int index = GetSchemaPropertyIndex(JSONSchema, propertyName);
+
+        if (index == -1)
+            return null;
+
+        string line = JSONSchema[index].Trim();
+
+        return line.Substring(GetPropertyMatch(line).Length).Trim().TrimEnd(',').Trim();
+    }
 
     /// <summary>
     /// A function that gets all of the AllOf Properties from the passed in JSON Schema.
@@ -432,18 +376,18 @@ public class LintingTools
             string line = JSONSchema[i].Trim();
 
             // Enter an AllOf section.
-            if (line.StartsWith("\"allOf\": ["))
+            if (currentDepth == 1 && line.StartsWith("\"allOf\": ["))
             {
                 allOfDepth = currentDepth;
             }
             // Enter a OneOf section contained within an AllOf.
-            else if (line.StartsWith("\"oneOf\": [") && allOfDepth != -1)
+            else if (allOfDepth != -1 && currentDepth == allOfDepth + 2 && line.StartsWith("\"oneOf\": ["))
             {
                 oneOfDepth = currentDepth;
                 currentOneOf = new List<string>();
             }
             // Find Required Properties contained within the current OneOf.
-            else if (line.StartsWith("\"required\": [") && oneOfDepth != -1)
+            else if (oneOfDepth != -1 && currentDepth == oneOfDepth + 2 && line.StartsWith("\"required\": ["))
             {
                 for (int requiredLine = i + 1; requiredLine < JSONSchema.Count; requiredLine++)
                 {
@@ -464,7 +408,7 @@ public class LintingTools
             }
 
             // Keep track of the JSON nesting depth.
-            foreach (char character in line)
+            foreach (char character in GetStructuralCharacters(line))
             {
                 if (character == '{' || character == '[')
                 {
@@ -519,18 +463,18 @@ public class LintingTools
             string line = JSONSchema[i].Trim();
 
             // Enter an AllOf section.
-            if (line.StartsWith("\"allOf\": ["))
+            if (currentDepth == 1 && line.StartsWith("\"allOf\": ["))
             {
                 allOfDepth = currentDepth;
             }
             // Enter a Not section contained within an AllOf.
-            else if (line.StartsWith("\"not\": {") && allOfDepth != -1)
+            else if (allOfDepth != -1 && currentDepth == allOfDepth + 2 && line.StartsWith("\"not\": {"))
             {
                 notDepth = currentDepth;
                 currentNot = new List<string>();
             }
             // Find Required Properties contained within the current Not.
-            else if (line.StartsWith("\"required\": [") && notDepth != -1)
+            else if (notDepth != -1 && currentDepth == notDepth + 1 && line.StartsWith("\"required\": ["))
             {
                 for (int requiredLine = i + 1; requiredLine < JSONSchema.Count; requiredLine++)
                 {
@@ -551,7 +495,7 @@ public class LintingTools
             }
 
             // Keep track of the JSON nesting depth.
-            foreach (char character in line)
+            foreach (char character in GetStructuralCharacters(line))
             {
                 if (character == '{' || character == '[')
                 {
@@ -593,22 +537,12 @@ public class LintingTools
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
     private static bool AllowExtraFieldsCheck(List<string> JSONSchema)
     {
-        bool additionalProps = true;
-        foreach (string line in JSONSchema)
-        {
-            if (line.Contains("\"additionalProperties\": "))
-            {
-                string additionalPropertiesValue = line.Trim().Replace("\"additionalProperties\": ", "").Trim();
-                if (additionalPropertiesValue.StartsWith("{"))
-                {
-                    return true;
-                }
-                additionalProps = bool.Parse(additionalPropertiesValue.Trim('"', ','));
-                break;
-            }
-        }
+        string value = GetSchemaPropertyValue(JSONSchema, "additionalProperties");
 
-        return additionalProps;
+        if (value == null || value.StartsWith("{"))
+            return true;
+
+        return bool.Parse(value);
     }
 
     /// <summary>
@@ -619,47 +553,7 @@ public class LintingTools
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
     private static List<string> GetAdditionalPropertiesSchema(List<string> JSONSchema)
     {
-        int additionalPropertiesIndex = JSONSchema.FindIndex(x => x.Trim().StartsWith("\"additionalProperties\": {"));
-
-        if (additionalPropertiesIndex == -1)
-        {
-            return new List<string>();
-        }
-
-        List<string> additionalPropertiesSchema = new List<string>();
-
-        int braceDepth = 0;
-        bool startedObject = false;
-
-        for (int i = additionalPropertiesIndex; i < JSONSchema.Count; i++)
-        {
-            string currentLine = JSONSchema[i];
-
-            if (i > additionalPropertiesIndex)
-            {
-                additionalPropertiesSchema.Add(currentLine);
-            }
-
-            foreach (char character in currentLine)
-            {
-                if (character == '{')
-                {
-                    braceDepth++;
-                    startedObject = true;
-                }
-                else if (character == '}')
-                {
-                    braceDepth--;
-                }
-            }
-
-            if (startedObject && braceDepth == 0)
-            {
-                break;
-            }
-        }
-
-        return additionalPropertiesSchema;
+        return DigThroughSchemaFindRelevant("additionalProperties", JSONSchema);
     }
 
     /// <summary>
@@ -681,20 +575,49 @@ public class LintingTools
 
         int pointA = 0;
         int depth = 0;
+        bool isInString = false;
+        bool isEscaped = false;
+
         for (int i = 0; i < newJSONArray.Length; i++)
         {
-            if (newJSONArray[i] == '{' || newJSONArray[i] == '[')
+            char character = newJSONArray[i];
+
+            if (isEscaped)
+            {
+                isEscaped = false;
+                continue;
+            }
+
+            if (character == '\\' && isInString)
+            {
+                isEscaped = true;
+                continue;
+            }
+
+            if (character == '"')
+            {
+                isInString = !isInString;
+                continue;
+            }
+
+            if (isInString)
+                continue;
+
+            if (character == '{' || character == '[')
             {
                 depth++;
             }
-            else if (newJSONArray[i] == '}' || newJSONArray[i] == ']')
+            else if (character == '}' || character == ']')
             {
                 depth--;
             }
 
-            if (newJSONArray[i] == ',' && depth == 0)
+            if (character == ',' && depth == 0)
             {
-                arrayData.Add(newJSONArray.Substring(pointA, i - pointA).Trim());
+                arrayData.Add(
+                    newJSONArray.Substring(pointA, i - pointA).Trim()
+                );
+
                 pointA = i + 1;
             }
         }
@@ -716,21 +639,19 @@ public class LintingTools
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
     private static List<string> DigThroughSchemaFindRelevant(string propertyToFind, List<string> JSONSchema)
     {
-        int pointA = -1;
-        foreach (string item in JSONSchema)
-        {
-            if (item.Trim().StartsWith($"\"{propertyToFind}\": {{"))
-            {
-                pointA = JSONSchema.IndexOf(item);
+        int pointA = GetSchemaPropertyIndex(JSONSchema, propertyToFind);
 
-                break;
-            }
+        if (pointA != -1)
+        {
+            string value = GetSchemaPropertyValue(JSONSchema, propertyToFind);
+
+            if (value == null || !value.StartsWith("{"))
+                pointA = -1;
         }
 
         List<string> SchemaPeice = new List<string>();
         if (pointA == -1)
         {
-            JSONLoader3.FormatLogger("Warning", "LintingTools", $"Could not find {propertyToFind} in Schema.");
             return SchemaPeice;
         }
 
@@ -743,7 +664,7 @@ public class LintingTools
 
             SchemaPeice.Add(currentLine);
 
-            foreach (char character in currentLine)
+            foreach (char character in GetStructuralCharacters(currentLine))
             {
                 if (character == '{')
                 {
@@ -764,6 +685,55 @@ public class LintingTools
 
         return SchemaPeice;
     }
+    
+    private static List<string> GetDeclaredPropertySchema(List<string> JSONSchema, string propertyName)
+    {
+        List<string> propertiesSchema = DigThroughSchemaFindRelevant("properties", JSONSchema);
+
+        if (propertiesSchema.Count == 0)
+            return new List<string>();
+
+        return DigThroughSchemaFindRelevant(propertyName, propertiesSchema);
+    }
+    
+    private static List<(int depth, string propertyName, string propertyValue)> GetCompleteObjectProperties(string jsonObject, int depth = 2)
+    {
+        var properties = new List<(int depth, string propertyName, string propertyValue)>();
+
+        string trimmedObject = jsonObject.Trim();
+
+        if (!trimmedObject.StartsWith("{") || !trimmedObject.EndsWith("}"))
+        {
+            return null;
+        }
+
+        string contents = trimmedObject.Substring(1, trimmedObject.Length - 2);
+
+        List<string> entries = DigThroughArrayFindRelevant("[" + contents + "]");
+        
+        HashSet<string> encounteredProperties = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (string entry in entries)
+        {
+            string trimmedEntry = entry.Trim();
+            Match match = GetPropertyMatch(trimmedEntry);
+
+            if (!match.Success)
+                return null;
+
+            string propertyValue = trimmedEntry.Substring(match.Length).Trim();
+
+            if (string.IsNullOrWhiteSpace(propertyValue))
+                return null;
+
+            if (!encounteredProperties.Add(match.Groups[1].Value))
+                return null;
+            
+            properties.Add((depth, match.Groups[1].Value, propertyValue));
+        }
+
+        return properties;
+    }
 
     /// <summary>
     /// This is a helper unused in this class directly, but useful if you need to GetProperties related to an Object in your Items Utilities.
@@ -773,148 +743,7 @@ public class LintingTools
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
     internal static List<(int depth, string propertyName, string propertyValue)> GetObjectProperties(string jsonObject)
     {
-        List<string> fakeJSON = new List<string> { "{" };
-
-        fakeJSON.AddRange(jsonObject.Trim().Split('\n'));
-
-        fakeJSON.Add("}");
-
-        List<(int depth, string propertyName, string propertyValue)> properties = DisectedJSON(fakeJSON);
-
-        if (properties.Count == 0)
-        {
-            return new List<(int depth, string propertyName, string propertyValue)>();
-        }
-
-        int objectDepth = properties[0].depth;
-
-        return properties.Where(x => x.depth == objectDepth).ToList();
-    }
-    
-    /// <summary>
-    /// This is a helper unused in this class directly, but useful if you need to GetProperties related to an Object in your Items Utilities.
-    /// </summary>
-    /// <param name="jsonObject">A String representing the JSON Object.</param>
-    /// <param name="propertyToFind">The Property in which you want to find in the Schema Sample passed in.</param>
-    /// <param name="file">The full path to the JSON File.</param>
-    /// <returns>List (of a int resembling JSON depth, a string resembling the field Name, a string resembling the string Value)</returns>
-    /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    internal static List<(int depth, string propertyName, string propertyValue)> GetObjectProperties(string jsonObject, string propertyToFind, string file)
-    {
-        if (jsonObject.Trim() != "{")
-        {
-            return GetObjectProperties(jsonObject);
-        }
-
-        List<string> JSONFile = File.ReadAllLines(file).ToList();
-
-        int propertyIndex = JSONFile.FindIndex(x => x.Trim().StartsWith($"\"{propertyToFind}\":"));
-
-        if (propertyIndex == -1)
-        {
-            return new List<(int depth, string propertyName, string propertyValue)>();
-        }
-
-        string completeObject = JSONFile[propertyIndex].Substring(JSONFile[propertyIndex].IndexOf(":") + 1).Trim();
-
-        int depth = 0;
-
-        foreach (char character in completeObject)
-        {
-            if (character == '{')
-            {
-                depth++;
-            }
-            else if (character == '}')
-            {
-                depth--;
-            }
-        }
-
-        while (depth > 0 && propertyIndex + 1 < JSONFile.Count)
-        {
-            propertyIndex++;
-
-            string nextLine = JSONFile[propertyIndex].Trim();
-            completeObject += "\n" + nextLine;
-
-            foreach (char character in nextLine)
-            {
-                if (character == '{')
-                {
-                    depth++;
-                }
-                else if (character == '}')
-                {
-                    depth--;
-                }
-            }
-        }
-
-        return GetObjectProperties(completeObject.TrimEnd(','));
-    }
-
-    /// <summary>
-    /// See <see cref="DigThroughArrayFindRelevant"/> for more details.
-    /// </summary>
-    /// <param name="jsonArray">A String representing the JSON Array.</param>
-    /// <param name="propertyName">The Name of the Property.</param>
-    /// <param name="file">The full path to the file.</param>
-    /// <returns>A List of String based on the results of <see cref="DigThroughArrayFindRelevant"/>.</returns>
-    /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    internal static List<string> GetArrayItems(string jsonArray, string propertyName, string file)
-    {
-        if (jsonArray.Trim() != "[")
-        {
-            return DigThroughArrayFindRelevant(jsonArray);
-        }
-
-        List<string> JSONFile = File.ReadAllLines(file).ToList();
-
-        int propertyIndex = JSONFile.FindIndex(x => x.Trim().StartsWith($"\"{propertyName}\":"));
-
-        if (propertyIndex == -1)
-        {
-            return new List<string>();
-        }
-
-        string completeArray = JSONFile[propertyIndex].Substring(JSONFile[propertyIndex].IndexOf(":") + 1).Trim();
-
-        int depth = 0;
-
-        foreach (char character in completeArray)
-        {
-            if (character == '[')
-            {
-                depth++;
-            }
-            else if (character == ']')
-            {
-                depth--;
-            }
-        }
-
-        while (depth > 0 && propertyIndex + 1 < JSONFile.Count)
-        {
-            propertyIndex++;
-
-            string nextLine = JSONFile[propertyIndex].Trim();
-            completeArray += "\n" + nextLine;
-
-            foreach (char character in nextLine)
-            {
-                if (character == '[')
-                {
-                    depth++;
-                }
-                else if (character == ']')
-                {
-                    depth--;
-                }
-            }
-        }
-
-        return DigThroughArrayFindRelevant(completeArray.TrimEnd(','));
+        return GetCompleteObjectProperties(jsonObject) ?? new List<(int depth, string propertyName, string propertyValue)>();
     }
     
     /// <summary>
@@ -927,7 +756,7 @@ public class LintingTools
     {
         List<List<string>> anyOfSchemas = new List<List<string>>();
 
-        int anyOfIndex = JSONSchema.FindIndex(x => x.Trim().StartsWith("\"anyOf\": ["));
+        int anyOfIndex = GetSchemaPropertyIndex(JSONSchema, "anyOf");
 
         if (anyOfIndex == -1)
         {
@@ -940,36 +769,36 @@ public class LintingTools
         for (int i = anyOfIndex + 1; i < JSONSchema.Count; i++)
         {
             string line = JSONSchema[i];
+            string trimmedLine = line.Trim();
 
-            if (line.Trim().StartsWith("{"))
-            {
-                if (braceDepth == 0)
-                {
-                    currentSchema = new List<string>();
-                }
-
-                braceDepth++;
-            }
-
-            if (currentSchema != null)
-            {
-                currentSchema.Add(line);
-            }
-
-            if (line.Trim().StartsWith("}"))
-            {
-                braceDepth--;
-
-                if (braceDepth == 0 && currentSchema != null)
-                {
-                    anyOfSchemas.Add(currentSchema);
-                    currentSchema = null;
-                }
-            }
-
-            if (line.Trim() == "]" && braceDepth == 0)
+            if (braceDepth == 0 &&
+                trimmedLine.TrimEnd(',') == "]")
             {
                 break;
+            }
+
+            if (currentSchema == null)
+            {
+                if (!trimmedLine.StartsWith("{"))
+                    continue;
+
+                currentSchema = new List<string>();
+            }
+
+            currentSchema.Add(line);
+
+            foreach (char character in GetStructuralCharacters(line))
+            {
+                if (character == '{')
+                    braceDepth++;
+                else if (character == '}')
+                    braceDepth--;
+            }
+
+            if (braceDepth == 0)
+            {
+                anyOfSchemas.Add(currentSchema);
+                currentSchema = null;
             }
         }
 
@@ -1000,70 +829,48 @@ public class LintingTools
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
     private static bool ValidatePropertyAgainstSchema(string jsonPropertyName, string jsonPropertyValue, List<string> PropertySchema, string file, string schemaFile, bool validateAnyOf = false)
     {
-        string type = "";
-        string description = "";
-
-        bool typeSet = false;
-        bool descSet = false;
-
-        List<string> newPropertySchema = new List<string>(PropertySchema);
-        foreach (string line in PropertySchema)
-        {
-            if (PropertySchema.IndexOf(line) == 0)
-            {
-                newPropertySchema.RemoveAt(0);
-            }
-
-            if (line.Contains("\"type\": \"") && !typeSet)
-            {
-                type = line.Trim().Replace("\"type\": \"", "").Trim('"', ',');
-                newPropertySchema.Remove(line);
-                typeSet = true;
-            }
-
-            if (line.Contains("\"description\": \"") && !descSet)
-            {
-                description = line.Trim().Replace("\"description\": \"", "").Trim('"', ',');
-                newPropertySchema.Remove(line);
-                descSet = true;
-            }
-        }
+        string type = GetSchemaPropertyValue(PropertySchema, "type")?.Trim('"') ?? "";
+        string description = GetSchemaPropertyValue(PropertySchema, "description")?.Trim('"') ?? "";
+        bool hasAnyOf = GetSchemaPropertyIndex(PropertySchema, "anyOf") != -1;
 
         JSONLoader3.FormatLogger("Summary", "LintingTools", $"Property Description for {jsonPropertyName} for ease of access.");
-        foreach (string line in description.Split('|').ToList())
-            JSONLoader3.FormatLogger("Summary", "LintingTools", line.Trim().Replace("\\\"", "\""));
 
-        if (type == "string" && PropertySchema.Any(x => x.Trim().StartsWith("\"anyOf\": [")))
+        foreach (string line in description.Split('|'))
         {
-            return ValidateAnyOf(jsonPropertyName, jsonPropertyValue, PropertySchema, file, schemaFile, validateAnyOf);
+            JSONLoader3.FormatLogger("Summary", "LintingTools", line.Trim().Replace("\\\"", "\""));
         }
+
+        bool valid = true;
 
         if (type == "string")
         {
-            return ValidateString(jsonPropertyName, jsonPropertyValue, newPropertySchema, file, schemaFile, validateAnyOf);
+            valid = ValidateString(jsonPropertyName, jsonPropertyValue, PropertySchema, file, schemaFile, validateAnyOf);
         }
         else if (type == "integer")
         {
-            return ValidateInteger(jsonPropertyName, jsonPropertyValue, newPropertySchema, file, schemaFile, validateAnyOf);
+            valid = ValidateInteger(jsonPropertyName, jsonPropertyValue, PropertySchema, file, schemaFile, validateAnyOf);
         }
         else if (type == "boolean")
         {
-            return ValidateBoolean(jsonPropertyName, jsonPropertyValue, newPropertySchema, file, schemaFile, validateAnyOf);
+            valid = ValidateBoolean(jsonPropertyName, jsonPropertyValue, PropertySchema, file, schemaFile, validateAnyOf);
         }
         else if (type == "object")
         {
-            return ValidateObject(jsonPropertyName, jsonPropertyValue, newPropertySchema, file, schemaFile, validateAnyOf);
+            valid = ValidateObject(jsonPropertyName, jsonPropertyValue, PropertySchema, file, schemaFile, validateAnyOf);
         }
         else if (type == "array")
         {
-            return ValidateArray(jsonPropertyName, jsonPropertyValue, newPropertySchema, file, schemaFile, validateAnyOf);
+            valid = ValidateArray(jsonPropertyName, jsonPropertyValue, PropertySchema, file, schemaFile, validateAnyOf);
         }
-        else
+        else if (type != "" || !hasAnyOf)
         {
             JSONLoader3.FormatLogger("Warning", "LintingTools", $"Could not find {type} support for validating {jsonPropertyName} within this Item Type for validating against the Schema, notify a maintainer if this is not intentional.");
         }
 
-        return true;
+        if (!valid)
+            return false;
+
+        return !hasAnyOf || ValidateAnyOf(jsonPropertyName, jsonPropertyValue, PropertySchema, file, schemaFile, validateAnyOf);
     }
 
     /// <summary>
@@ -1085,15 +892,12 @@ public class LintingTools
 
         foreach (List<string> validator in anyOfSchema)
         {
-            if (ValidatePropertyAgainstSchema(jsonPropertyName, jsonPropertyValue, validator, file, schemaFile, DefineConfiguration.HideValidationAnyOfErrors.Value))
+            if (ValidatePropertyAgainstSchema(jsonPropertyName, jsonPropertyValue, validator, file, schemaFile, validateAnyOf || DefineConfiguration.HideValidationAnyOfErrors.Value))
             {
                 JSONLoader3.FormatLogger("Debug", "LintingTools", $"This Validator has succeeded in validating {jsonPropertyName} with value of ({jsonPropertyValue})");
                 return true;
             }
-            else
-            {
-                JSONLoader3.FormatLogger("Debug", "LintingTools", $"This Validator has failed in validating {jsonPropertyName} with value of ({jsonPropertyValue})");
-            }
+            JSONLoader3.FormatLogger("Debug", "LintingTools", $"This Validator has failed in validating {jsonPropertyName} with value of ({jsonPropertyValue})");
         }
 
         if (!validateAnyOf)
@@ -1121,58 +925,28 @@ public class LintingTools
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
     private static bool ValidateString(string jsonPropertyName, string jsonPropertyValue, List<string> PropertySchema, string file, string schemaFile, bool validateAnyOf = false)
     {
-        int minLength = -1;
-        Regex pattern = null;
-        string @default = "";
+        string minLengthValue = GetSchemaPropertyValue(PropertySchema, "minLength");
+        string patternValue = GetSchemaPropertyValue(PropertySchema, "pattern");
+        string defaultValue = GetSchemaPropertyValue(PropertySchema, "default");
+        int minLength = minLengthValue != null ? int.Parse(minLengthValue) : -1;
+        Regex pattern = patternValue != null ? new Regex(Regex.Unescape(patternValue.Trim('"'))) : null;
+        string @default = defaultValue != null ? defaultValue.Replace(" ", "D").Trim('"') : "";
         List<string> enums = new List<string>();
-        for (int i = 0; i < PropertySchema.Count; i++)
+        int enumIndex = GetSchemaPropertyIndex(PropertySchema, "enum");
+
+        if (enumIndex != -1)
         {
-            string line = PropertySchema[i];
-
-            if (line.Contains("\"minLength\": "))
+            for (int j = enumIndex + 1; j < PropertySchema.Count; j++)
             {
-                minLength = int.Parse(
-                    line.Trim().Replace("\"minLength\": ", "").Trim('"', ',')
-                );
-            }
+                string enumLine = PropertySchema[j].Trim();
 
-            if (line.Contains("\"pattern\": \""))
-            {
-                pattern = new Regex(
-                    Regex.Unescape(
-                        line.Trim().Replace("\"pattern\": \"", "").Trim('"', ',')
-                    )
-                );
-            }
+                if (enumLine.TrimEnd(',') == "]")
+                    break;
 
-            if (line.Contains("\"default\": \""))
-            {
-                @default = line.Trim().Replace("\"default\": \"", "").Replace(" ", "D").Trim('"', ',');
-            }
-            
+                string enumValue = enumLine.Trim('"', ',');
 
-            if (line.Contains("\"enum\": ["))
-            {
-                int start = i + 1;
-
-                for (int j = start; j < PropertySchema.Count; j++)
-                {
-                    string enumLine = PropertySchema[j].Trim();
-
-                    if (enumLine.TrimEnd(',') == "]")
-                    {
-                        break;
-                    }
-
-                    string enumValue = enumLine.Trim('"', ',');
-
-                    if (!enumValue.IsNullOrWhitespace())
-                    {
-                        enums.Add(enumValue);
-                    }
-                }
-
-                break;
+                if (!enumValue.IsNullOrWhitespace())
+                    enums.Add(enumValue);
             }
         }
 
@@ -1265,32 +1039,17 @@ public class LintingTools
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
     private static bool ValidateInteger(string jsonPropertyName, string jsonPropertyValue, List<string> PropertySchema, string file, string schemaFile, bool validateAnyOf = false)
     {
-        int minimum = -1;
-        int maximum = -1;
-        int @default = -1;
-        bool hasMinimum = false;
-        bool hasMaximum = false;
-        bool hasDefault = false;
-        foreach (string line in PropertySchema)
-        {
-            if (line.Contains("\"minimum\": "))
-            {
-                minimum = int.Parse(line.Trim().Replace("\"minimum\": ", "").Trim('"', ','));
-                hasMinimum = true;
-            }
+        string minimumValue = GetSchemaPropertyValue(PropertySchema, "minimum");
+        string maximumValue = GetSchemaPropertyValue(PropertySchema, "maximum");
+        string defaultValue = GetSchemaPropertyValue(PropertySchema, "default");
 
-            if (line.Contains("\"maximum\": "))
-            {
-                maximum = int.Parse(line.Trim().Replace("\"maximum\": ", "").Trim('"', ','));
-                hasMaximum = true;
-            }
+        bool hasMinimum = minimumValue != null;
+        bool hasMaximum = maximumValue != null;
+        bool hasDefault = defaultValue != null;
 
-            if (line.Contains("\"default\": "))
-            {
-                @default = int.Parse(line.Trim().Replace("\"default\": ", "").Trim('"', ','));
-                hasDefault = true;
-            }
-        }
+        int minimum = hasMinimum ? int.Parse(minimumValue) : -1;
+        int maximum = hasMaximum ? int.Parse(maximumValue) : -1;
+        int @default = hasDefault ? int.Parse(defaultValue) : -1;
 
         if ((jsonPropertyValue.StartsWith("\"") && jsonPropertyValue.EndsWith("\"")))
         {
@@ -1321,7 +1080,7 @@ public class LintingTools
             return false;
         }
 
-        if (!int.TryParse(jsonPropertyValue, out int value))
+        if (!Regex.IsMatch(jsonPropertyValue.Trim(), @"\A-?(0|[1-9][0-9]*)\z") || !int.TryParse(jsonPropertyValue, out int value))
         {
             if (!validateAnyOf)
             {
@@ -1377,19 +1136,12 @@ public class LintingTools
     /// <param name="validateAnyOf">Determines whether errors should log or not.</param>
     /// <returns>A true if valid, a false if invalid.</returns>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    private static bool ValidateBoolean(string jsonPropertyName, string jsonPropertyValue, List<string> PropertySchema,
-        string file, string schemaFile, bool validateAnyOf = false)
+    private static bool ValidateBoolean(string jsonPropertyName, string jsonPropertyValue, List<string> PropertySchema, string file, string schemaFile, bool validateAnyOf = false)
     {
-        bool @default = false;
-        bool hasDefault = false;
-        foreach (string line in PropertySchema)
-        {
-            if (line.Contains("\"default\": "))
-            {
-                @default = bool.Parse(line.Trim().Replace("\"default\": ", "").Trim('"', ','));
-                hasDefault = true;
-            }
-        }
+        string defaultValue = GetSchemaPropertyValue(PropertySchema, "default");
+
+        bool hasDefault = defaultValue != null;
+        bool @default = hasDefault && bool.Parse(defaultValue);
 
         if ((jsonPropertyValue.StartsWith("\"") && jsonPropertyValue.EndsWith("\"")))
         {
@@ -1462,51 +1214,31 @@ public class LintingTools
     /// <param name="validateAnyOf">Determines whether errors should log or not.</param>
     /// <returns>A true if valid, a false if invalid.</returns>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    private static bool ValidateObject(string jsonPropertyName, string jsonPropertyValue, List<string> PropertySchema,
-        string file, string schemaFile, bool validateAnyOf = false)
+    private static bool ValidateObject(string jsonPropertyName, string jsonPropertyValue, List<string> PropertySchema, string file, string schemaFile, bool validateAnyOf = false)
     {
-        List<(int depth, string propertyName, string propertyValue)> JSONProperties;
+        string trimmedValue = jsonPropertyValue.Trim();
 
-        if (jsonPropertyValue.Trim() == "{")
+        if (!(trimmedValue.StartsWith("{") && trimmedValue.EndsWith("}")))
         {
-            JSONProperties = GetObjectProperties(jsonPropertyValue, jsonPropertyName, file);
-        }
-        else if (jsonPropertyValue.Trim().StartsWith("{"))
-        {
-            List<string> fakeJSON = new List<string>();
+            if (!validateAnyOf)
+            {
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Invalid Object was Found for {jsonPropertyName}.");
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
+            }
 
-            fakeJSON.Add("{");
-            fakeJSON.AddRange(jsonPropertyValue.Trim().Split('\n'));
-            fakeJSON.Add("}");
-
-            JSONProperties = DisectedJSON(fakeJSON);
-        }
-        else
-        {
-            List<string> fakeJSON = new List<string>();
-
-            fakeJSON.Add("{");
-            fakeJSON.Add($"\"{jsonPropertyName}\": {jsonPropertyValue}");
-            fakeJSON.Add("}");
-
-            JSONProperties = DisectedJSON(fakeJSON);
-        }
-
-        if (JSONProperties.Count == 0)
-        {
-            JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Could not dissect object for {jsonPropertyName}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
             return false;
         }
+        List<(int depth, string propertyName, string propertyValue)> JSONProperties = GetCompleteObjectProperties(trimmedValue);
 
-        int objectDepth = JSONProperties[0].depth;
-
-        // Only remove the wrapper property when we actually created one.
-        if (!jsonPropertyValue.Trim().StartsWith("{"))
+        if (JSONProperties == null || JSONProperties.Count == 0)
         {
-            JSONProperties = JSONProperties.Where(x => x.propertyName != jsonPropertyName).ToList();
-        }
+            if (!validateAnyOf)
+            {
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Could not dissect object for {jsonPropertyName}. " + $"The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+            }
 
-        List<(int depth, string propertyName, string propertyValue)> JSONSchemaProperties = DisectedJSON(PropertySchema);
+            return false;
+        }
 
         List<string> requiredFields = GetRequiredFromSchema(PropertySchema);
         List<List<string>> allOf = GetAllOf(PropertySchema);
@@ -1535,13 +1267,11 @@ public class LintingTools
 
         foreach ((int depth, string propertyName, string propertyValue) prop in JSONProperties)
         {
-            int normalizedDepth = prop.depth - objectDepth + 1;
+            List<string> propSchema = GetDeclaredPropertySchema(PropertySchema, prop.propertyName);
 
-            string path = GetTraversalPath(JSONSchemaProperties, (normalizedDepth, prop.propertyName, prop.propertyValue), 2);
-
-            if (path == string.Empty)
+            if (propSchema.Count == 0)
             {
-                if (GetTraversalPath(JSONSchemaProperties, (normalizedDepth, prop.propertyName.ToCamelCase(), prop.propertyValue), 2) != string.Empty)
+                if (GetDeclaredPropertySchema(PropertySchema, prop.propertyName.ToCamelCase()).Count > 0)
                 {
                     if (!validateAnyOf)
                     {
@@ -1622,10 +1352,8 @@ public class LintingTools
                 }
             }
             
-            if (path != string.Empty)
+            if (propSchema.Count > 0)
             {
-                List<string> propSchema = GetJSONSchemaProperty(path, PropertySchema);
-
                 if (!ValidatePropertyAgainstSchema(prop.propertyName, prop.propertyValue, propSchema, file, schemaFile, validateAnyOf))
                     return false;
             }
@@ -1702,6 +1430,40 @@ public class LintingTools
 
         return true;
     }
+    
+    private static IEnumerable<char> GetStructuralCharacters(string value)
+    {
+        bool isInString = false;
+        bool isEscaped = false;
+
+        foreach (char character in value)
+        {
+            if (isEscaped)
+            {
+                isEscaped = false;
+                continue;
+            }
+
+            if (character == '\\' && isInString)
+            {
+                isEscaped = true;
+                continue;
+            }
+
+            if (character == '"')
+            {
+                isInString = !isInString;
+
+                if (isInString)
+                    yield return '"';
+
+                continue;
+            }
+
+            if (!isInString)
+                yield return character;
+        }
+    }
 
     /// <summary>
     /// This is the JSON Validator's Array Handler, it handles ensuring the String Property is Valid.
@@ -1714,10 +1476,22 @@ public class LintingTools
     /// <param name="validateAnyOf">Determines whether errors should log or not.</param>
     /// <returns>A true if valid, a false if invalid.</returns>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    private static bool ValidateArray(string jsonPropertyName, string jsonPropertyValue, List<string> PropertySchema,
-        string file, string schemaFile, bool validateAnyOf = false)
+    private static bool ValidateArray(string jsonPropertyName, string jsonPropertyValue, List<string> PropertySchema, string file, string schemaFile, bool validateAnyOf = false)
     {
-        List<string> arrayItems = GetArrayItems(jsonPropertyValue, jsonPropertyName, file);
+        string trimmedValue = jsonPropertyValue.Trim();
+
+        if (!(trimmedValue.StartsWith("[") && trimmedValue.EndsWith("]")))
+        {
+            if (!validateAnyOf)
+            {
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Invalid Array was Found for {jsonPropertyName}.");
+
+                JSONLoader3.FormatLogger("AdditionalInformation", "LintingTools", $"Here's the full path to the file the issue takes root in: {file}");
+            }
+
+            return false;
+        }
+        List<string> arrayItems = GetArrayItems(trimmedValue);
 
         if (arrayItems.Count == 0)
         {
@@ -1732,16 +1506,7 @@ public class LintingTools
             return true;
         }
 
-        bool uniqueItems = false;
-        string type = "";
-
-        foreach (string line in PropertySchema)
-        {
-            if (line.Contains("\"uniqueItems\": "))
-            {
-                uniqueItems = bool.Parse(line.Trim().Replace("\"uniqueItems\": ", "").Trim('"', ','));
-            }
-        }
+        bool uniqueItems = GetSchemaPropertyValue(PropertySchema, "uniqueItems") == "true";
 
         if (uniqueItems && arrayItems.Distinct().Count() != arrayItems.Count)
         {
@@ -1758,96 +1523,25 @@ public class LintingTools
         }
 
         List<string> itemSchema = DigThroughSchemaFindRelevant("items", PropertySchema);
+        
+        if (itemSchema.Count == 0 && GetSchemaPropertyIndex(PropertySchema, "items") == -1 && GetSchemaPropertyIndex(PropertySchema, "anyOf") != -1)
+        {
+            return true;
+        }
 
         if (itemSchema.Count == 0)
         {
-            JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Array {jsonPropertyName} has no item schema defined. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-            JSONLoader3.FormatLogger("Warning", "LintingTools", $"Could not find any Schema for validating the Items of the Array {jsonPropertyName}, notify a maintainer if you ever receive this, with a copy of your JSON file.");
-            return false;
-        }
-
-        foreach (string line in itemSchema)
-        {
-            if (line.Contains("\"type\": \""))
+            if (!validateAnyOf)
             {
-                type = line.Trim().Replace("\"type\": \"", "").Trim('"', ',');
-                break;
+                JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Array {jsonPropertyName} has no item schema defined. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
+                JSONLoader3.FormatLogger("Warning", "LintingTools", $"Could not find any Schema for validating the Items of the Array {jsonPropertyName}, notify a maintainer if you ever receive this, with a copy of your JSON file.");
             }
+            return false;
         }
 
         foreach (string item in arrayItems)
         {
-            bool valid = false;
-
-            // Objects are already complete JSON objects, so pass them directly
-            // into ValidateObject instead of wrapping them in a fake KVP.
-            if (type == "object")
-            {
-                valid = ValidateObject(jsonPropertyName, item, itemSchema, file, schemaFile, validateAnyOf);
-            }
-            else
-            {
-                List<string> jsonDummy = new List<string>();
-
-                jsonDummy.Add("{");
-                jsonDummy.Add($"\"{jsonPropertyName}\": {item}");
-                jsonDummy.Add("}");
-
-                List<(int depth, string propertyName, string propertyValue)> dissectedItem = DisectedJSON(jsonDummy);
-
-                if (dissectedItem.Count == 0)
-                {
-                    JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Could not dissect array item for {jsonPropertyName}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                    return false;
-                }
-                
-                if (itemSchema.Any(x => x.Trim().StartsWith("\"anyOf\": [")))
-                {
-                    foreach (string item2 in arrayItems)
-                    {
-                        List<string> jsonDummy2 = new List<string> { "{", $"\"{jsonPropertyName}\": {item2}", "}" };
-
-                        List<(int depth, string propertyName, string propertyValue)> dissectedItem2 = DisectedJSON(jsonDummy2);
-
-                        if (dissectedItem2.Count == 0)
-                        {
-                            JSONLoader3.FormatLogger("ERROR", "LintingTools", $"Could not dissect array item for {jsonPropertyName}. The JSON this error occured in: {Path.GetFileNameWithoutExtension(file)}");
-                            return false;
-                        }
-
-                        if (!ValidateAnyOf(dissectedItem2[0].propertyName, dissectedItem2[0].propertyValue, itemSchema, file, schemaFile, validateAnyOf))
-                        {
-                            return false;
-                        }
-                    }
-
-                    return true;
-                }
-
-                if (type == "string")
-                {
-                    valid = ValidateString( dissectedItem[0].propertyName, dissectedItem[0].propertyValue, itemSchema, file, schemaFile, validateAnyOf);
-                }
-                else if (type == "integer")
-                {
-                    valid = ValidateInteger(dissectedItem[0].propertyName, dissectedItem[0].propertyValue, itemSchema, file, schemaFile, validateAnyOf);
-                }
-                else if (type == "boolean")
-                {
-                    valid = ValidateBoolean(dissectedItem[0].propertyName, dissectedItem[0].propertyValue, itemSchema, file, schemaFile, validateAnyOf);
-                }
-                else if (type == "array")
-                {
-                    valid = ValidateArray(dissectedItem[0].propertyName, dissectedItem[0].propertyValue, itemSchema, file, schemaFile, validateAnyOf);
-                }
-                else
-                {
-                    JSONLoader3.FormatLogger("Warning", "LintingTools", $"Could not find {type} support for validating {jsonPropertyName} within this Item Type for validating against the Schema, notify a maintainer if this is not intentional.");
-                    valid = true;
-                }
-            }
-
-            if (!valid)
+            if (!ValidatePropertyAgainstSchema(jsonPropertyName, item, itemSchema, file, schemaFile, validateAnyOf))
             {
                 return false;
             }

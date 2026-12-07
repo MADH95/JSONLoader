@@ -6,6 +6,7 @@ using DiskCardGame;
 using JSONLoader3.Cores.JSONLoaderV2Support.Objects;
 using JSONLoader3.Peripheral.JSON_LINT;
 using JSONLoader3.Peripheral.JSON_SCHEMA;
+using JSONLoader3.Subperipheral.JSONLoaderAPI.Shared.Utils;
 using JSONLoader3.Subperipheral.JSONLoaderTranslatables;
 using Sirenix.Utilities;
 using Card = JSONLoader3.Cores.JSONLoaderV2Support.Schemas.Card;
@@ -36,7 +37,7 @@ public class CardUtils
     /// A function to handle the loading of <see cref="Card"/>'s.
     /// </summary>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    public static void HandleCards()
+    public static void HandleCards(bool reloading = false)
     {
         if (CardsToLoad.Count == 0)
         {
@@ -51,16 +52,106 @@ public class CardUtils
         foreach ((string pluginName, string file) in CardsToLoad)
         {
             JSONLoader3.FormatLogger("Debug", "CardUtils", $"Linting {file} against Schema.");
-            (List<(int depth, string propertyName, string propertyValue)> validatedJSON, bool check) =
-                LintingTools.LintAgainstSchema<Card>(file, Schema, "JSONLoaderV2");
+            (List<(int depth, string propertyName, string propertyValue)> validatedJSON, bool check) = LintingTools.LintAgainstSchema<Card>(file, Schema, "JSONLoaderV2");
             if (!check)
             {
                 continue;
             }
 
             JSONLoader3.FormatLogger("Debug", "CardUtils", $"Linting {file} against Schema was Successful, attempting to Parse into a JSONLoaderV2's {typeof(Card).Name}.");
-            Parse(validatedJSON, file, pluginName);
+            if (reloading)
+                ReloadOrParse(validatedJSON, file, pluginName);
+            else
+                Parse(validatedJSON, file, pluginName);
         }
+    }
+    
+    private static void TrackCardInfo(CardInfo info)
+    {
+        if (info == null)
+            return;
+
+        int index = allJLDR2Cards.FindIndex(x => x != null && x.name == info.name);
+
+        if (index >= 0)
+        {
+            allJLDR2Cards[index] = info;
+            return;
+        }
+
+        allJLDR2Cards.Add(info);
+    }
+    
+    internal static void ReloadOrParse(List<(int depth, string propertyName, string propertyValue)> JSONCard, string file, string pluginName)
+    {
+        CardObject objectCard = ParseObject(JSONCard, file, pluginName);
+        CardInfo existingInfo = allJLDR2Cards.FirstOrDefault(x => x.name == objectCard.name);
+        if (existingInfo == null)
+        {
+            Parse(JSONCard, file, pluginName);
+            return;
+        }
+        TrackCardInfo(ReloadImmediate(JSONCard, file, pluginName, existingInfo));
+    }
+    
+    /// <summary>
+    /// Used for Normal Loader Parsing.
+    /// </summary>
+    /// <param name="JSONCard">A List (of a int resembling JSON depth, a string resembling the field Name, a string resembling the string Value) representing the Card.</param>
+    /// <param name="file">The full Path to the File.</param>
+    /// <param name="pluginName">The full Path to the Plugin.</param>
+    /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
+    public static void Parse(List<(int depth, string propertyName, string propertyValue)> JSONCard, string file, string pluginName)
+    {
+        CardObject objectCard = ParseObject(JSONCard, file, pluginName);
+        objectCard.ConvertCardObjectToCardInfo(info =>
+        {
+            if (info == null)
+            {
+                JSONLoader3.FormatLogger("Error", "CardUtils", "Returning early because the resultant info was null. The error that caused this is on the previous line from the CardObject class.");
+                return;
+            }
+            TrackCardInfo(info);
+        });
+    }
+    
+    /// <summary>
+    /// Used for Immediate Parsing.
+    /// </summary>
+    /// <param name="JSONCard">A List (of a int resembling JSON depth, a string resembling the field Name, a string resembling the string Value) representing the Card.</param>
+    /// <param name="file">The full Path to the File.</param>
+    /// <param name="pluginName">The full Path to the Plugin.</param>
+    /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
+    public static CardInfo ParseImmediate(List<(int depth, string propertyName, string propertyValue)> JSONCard, string file, string pluginName)
+    {
+        CardObject objectCard = ParseObject(JSONCard, file, pluginName);
+        CardInfo info = objectCard.ConvertCardObjectToCardInfo();
+        if (info != null)
+            TrackCardInfo(info);
+        return info;
+    }
+    
+    /// <summary>
+    /// Reloads the passed JSON into an existing CardInfo.
+    /// </summary>
+    /// <param name="JSONCard">The validated JSON representing the Card.</param>
+    /// <param name="file">The full Path to the File.</param>
+    /// <param name="pluginName">The full Path to the Plugin.</param>
+    /// <param name="existingInfo">The CardInfo to reload.</param>
+    /// <returns>The reloaded CardInfo.</returns>
+    internal static CardInfo ReloadImmediate(List<(int depth, string propertyName, string propertyValue)> JSONCard, string file, string pluginName, CardInfo existingInfo)
+    {
+        if (existingInfo == null)
+            return null;
+        CardObject objectCard = ParseObject(JSONCard, file, pluginName);
+        if (objectCard.name != existingInfo.name)
+        {
+            JSONLoader3.FormatLogger("Error", "CardUtils", $"Attempted to reload '{existingInfo.name}' using a JSON definition associated with '{objectCard.name}'.");
+            return null;
+        }
+        if (objectCard.fieldsToEdit == null || objectCard.fieldsToEdit.Count == 0)
+            objectCard.fieldsToEdit = ReloadableFieldResolver.GetReloadFields(JSONCard);
+        return objectCard.ConvertCardObjectToCardInfo(existingInfo);
     }
 
     /// <summary>
@@ -70,7 +161,7 @@ public class CardUtils
     /// <param name="file">The full Path to the File.</param>
     /// <param name="pluginName">The full Path to the Plugin.</param>
     /// <remarks>This code is provided by Creator/Chaosyr/SaxbyMod/The Stoat Lord.</remarks>
-    public static void Parse(List<(int depth, string propertyName, string propertyValue)> JSONCard, string file, string pluginName)
+    private static CardObject ParseObject(List<(int depth, string propertyName, string propertyValue)> JSONCard, string file, string pluginName)
     {
         List<string> fieldsToEdit = new List<string>();
         string name = "";
@@ -118,7 +209,7 @@ public class CardUtils
         {
             if (propertyName == "fieldsToEdit" && depth==1)
             {
-                fieldsToEdit = LintingTools.GetArrayItems(propertyValue, propertyName, file).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
+                fieldsToEdit = LintingTools.GetArrayItems(propertyValue).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
                 JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({string.Join(", ", fieldsToEdit)}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
             }
             
@@ -128,7 +219,7 @@ public class CardUtils
                 JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({name}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
             }
             
-            if (propertyName == "modPrefix" && depth==1)
+            if ((propertyName == "modPrefix" && depth == 1) || (propertyName == "guid" && depth==1))
             {
                 modPrefix = propertyValue.Trim('\"');
                 JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({modPrefix}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
@@ -148,7 +239,7 @@ public class CardUtils
             
             if (propertyName == "metaCategories" && depth==1)
             {
-                metaCategories = LintingTools.GetArrayItems(propertyValue, propertyName, file).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
+                metaCategories = LintingTools.GetArrayItems(propertyValue).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
                 JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({string.Join(", ", metaCategories)}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
             }
             
@@ -202,7 +293,7 @@ public class CardUtils
             
             if (propertyName == "gemsCost" && depth==1)
             {
-                gemsCost = LintingTools.GetArrayItems(propertyValue, propertyName, file).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
+                gemsCost = LintingTools.GetArrayItems(propertyValue).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
                 JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({string.Join(", ", gemsCost)}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
             }
             
@@ -214,25 +305,25 @@ public class CardUtils
             
             if (propertyName == "tribes" && depth==1)
             {
-                tribes = LintingTools.GetArrayItems(propertyValue, propertyName, file).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
+                tribes = LintingTools.GetArrayItems(propertyValue).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
                 JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({string.Join(", ", tribes)}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
             }
             
             if (propertyName == "traits" && depth==1)
             {
-                traits = LintingTools.GetArrayItems(propertyValue, propertyName, file).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
+                traits = LintingTools.GetArrayItems(propertyValue).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
                 JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({string.Join(", ", traits)}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
             }
             
             if (propertyName == "abilities" && depth==1)
             {
-                abilities = LintingTools.GetArrayItems(propertyValue, propertyName, file).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
+                abilities = LintingTools.GetArrayItems(propertyValue).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
                 JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({string.Join(", ", abilities)}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
             }
             
             if (propertyName == "specialAbilities" && depth==1)
             {
-                specialAbilities = LintingTools.GetArrayItems(propertyValue, propertyName, file).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
+                specialAbilities = LintingTools.GetArrayItems(propertyValue).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
                 JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({string.Join(", ", specialAbilities)}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
             }
             
@@ -286,7 +377,7 @@ public class CardUtils
             
             if (propertyName == "appearanceBehaviour" && depth==1)
             {
-                appearanceBehaviour = LintingTools.GetArrayItems(propertyValue, propertyName, file).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
+                appearanceBehaviour = LintingTools.GetArrayItems(propertyValue).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
                 JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({string.Join(", ", appearanceBehaviour)}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
             }
             
@@ -328,13 +419,13 @@ public class CardUtils
             
             if (propertyName == "decals" && depth==1)
             {
-                decals = LintingTools.GetArrayItems(propertyValue, propertyName, file).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
+                decals = LintingTools.GetArrayItems(propertyValue).Select(x => x.Trim().Trim('"')).Where(x => !string.IsNullOrEmpty(x)).ToList();
                 JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({string.Join(", ", decals)}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
             }
             
             if (propertyName == "extensionProperties" && depth == 1)
             {
-                extensionProperties = LintingTools.GetObjectProperties(propertyValue, propertyName, file).ToDictionary(x => x.propertyName, x => x.propertyValue.Trim().Trim('"'));
+                extensionProperties = LintingTools.GetObjectProperties(propertyValue).ToDictionary(x => x.propertyName, x => x.propertyValue.Trim().Trim('"'));
                 JSONLoader3.FormatLogger("Verbose", "CardUtils", $"Found {propertyName} with value of ({string.Join(", ", extensionProperties.Select(x => $"{x.Key}: {x.Value}"))}) successfully while parsing {typeof(Card).Name} from {Path.GetFileNameWithoutExtension(pluginName)} specifically {Path.GetFileNameWithoutExtension(file)}.");
             }
             
@@ -367,8 +458,6 @@ public class CardUtils
         translatables.Add(translatableDescription);
         translatables.Add(translatableDefaultEvolutionName);
 
-        CardObject objectCard = new CardObject(fieldsToEdit, name, modPrefix, displayedName, description, metaCategories, baseAttack, baseHealth, hideAttackAndHealth, bloodCost, bonesCost, energyCost, gemsCost, specialStatIcon, tribes, traits, abilities, specialAbilities, evolveIntoName, evolveTurns, defaultEvolutionName, tailName, tailLostPortrait, iceCubeName, flipPortraitForStrafe, onePerDeck, appearanceBehaviour, texture, emissionTexture, altTexture, altEmissionTexture, pixelTexture, titleGraphic, decals, extensionProperties, translatables, file, pluginName);
-        CardInfo info = objectCard.ConvertCardObjectToCardInfo();
-        allJLDR2Cards.Add(info);
+        return new CardObject(fieldsToEdit, name, modPrefix, displayedName, description, metaCategories, cardComplexity, temple, baseAttack, baseHealth, hideAttackAndHealth, bloodCost, bonesCost, energyCost, gemsCost, specialStatIcon, tribes, traits, abilities, specialAbilities, evolveIntoName, evolveTurns, defaultEvolutionName, tailName, tailLostPortrait, iceCubeName, flipPortraitForStrafe, onePerDeck, appearanceBehaviour, texture, emissionTexture, altTexture, altEmissionTexture, pixelTexture, titleGraphic, decals, extensionProperties, translatables, file, pluginName);
     }
 }
